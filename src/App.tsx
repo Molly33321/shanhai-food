@@ -1,17 +1,284 @@
-import React,{useMemo,useState}from'react';import{AnimatePresence,motion}from'framer-motion';import{ArrowDown,ArrowUpRight,Compass,Network,Flame,BookOpen,Search,SlidersHorizontal,MoveUpRight,Utensils,MapPin,X,Plus,Check}from'lucide-react';import{MapContainer,TileLayer,Popup,Marker,Circle}from'react-leaflet';import L from'leaflet';import dishesData from './data/dishes.json';import routesData from './data/routes.json';
-const dishes:any[]=dishesData as any[],routes:any[]=routesData as any[];
-const coords:Record<string,[number,number]>={'成都':[30.5728,104.0668],'香港':[22.3193,114.1694],'台湾':[23.7,121],'美国':[39.8,-98.6],'北京':[39.9042,116.4074],'济宁':[35.4146,116.5871],'杭州':[30.2741,120.1551],'苏州':[31.2989,120.5853],'南京':[32.0603,118.7969],'广州':[23.1291,113.2644],'福州':[26.0745,119.2965],'长沙':[28.2282,112.9388],'武汉':[30.5928,114.3055],'西安':[34.3416,108.9398],'重庆':[29.563,106.5516],'上海':[31.2304,121.4737],'天津':[39.0842,117.201],'扬州':[32.3942,119.4129],'泉州':[24.8741,118.6757],'沈阳':[41.8057,123.4315],'哈尔滨':[45.8038,126.535], '澳门':[22.1987,113.5439],'厦门':[24.4798,118.0894],'台南':[22.9999,120.2269],'台州':[28.6564,121.4208],'嘉兴':[30.7461,120.7555],'太原':[37.8706,112.5489],'宿州':[33.6464,116.9639],'常熟':[31.6539,120.7522],'广水':[31.6199,113.826],'开封':[34.7972,114.3076],'徐州':[34.2044,117.2858],'德州':[37.4355,116.3593],'昆明':[24.8801,102.8329],'正定':[38.1462,114.5703],'永州':[26.4203,111.6134],'洛阳':[34.6197,112.454],'济南':[36.6512,117.1201],'湘潭':[27.8297,112.944],'绍兴':[30.0303,120.5802],'肇庆':[23.0469,112.4653],'蒙自':[23.3962,103.3649],'达州':[31.2096,107.468],'钟祥':[31.1678,112.587],'镇江':[32.1878,119.425],'长春':[43.8171,125.3235],'顺德':[22.805,113.293],'黄山':[29.7147,118.3376],'丰都':[29.863,107.731],'新加坡':[1.3521,103.8198]};
-const nav=[['home','风味序章'],['routes','味道迁徙'],['network','食材关系'],['lab','搭配实验室'],['atlas','美食图鉴']];const palette=['#a65338','#667b62','#c39142','#805d70','#4d7180','#b46d4b','#7b7754','#aa5360'];const regions:Record<string,[number,number]>={'四川':[30.6,102.8],'湖南':[27.6,111.7],'福建':[26.1,118.0],'广东':[23.4,113.2],'江苏':[32.9,119.0],'浙江':[29.2,120.1],'山东':[36.3,118.0],'河南':[34.7,113.6],'湖北':[30.9,112.2],'陕西':[35.2,108.9],'东北':[43.2,126.0],'台湾':[23.7,121],'美国':[39.8,-98.6],'香港':[22.32,114.17],'澳门':[22.2,113.54]};function locatePlace(place:string,fallback:string=''){const clean=(place||'')+' '+(fallback||'');const normalized=clean.replace(/自治区|特别行政区|省|市|地区|自治州/g,'');const city=Object.keys(coords).sort((a,b)=>b.length-a.length).find(k=>normalized.includes(k));if(city)return{center:coords[city],region:false};const region=Object.keys(regions).find(k=>normalized.includes(k));return{center:regions[region||'四川'],region:true};}function dishPin(d:any,color:string,dx=0,dy=0){const name=String(d['菜名']).replace(/[<>&\"]/g,'');const src=encodeURI(d.image||'');return L.divIcon({className:'food-pin-wrap',html:'<div class="food-pin" style="--pin-color:'+color+'"><div class="food-pin-photo"><img alt="'+name+'" src="'+src+'" onerror="this.style.display=\'none\';this.parentNode.classList.add(\'no-food-photo\')"/></div><span>'+name+'</span></div>',iconSize:[104,96],iconAnchor:[52-dx,82-dy],popupAnchor:[0,-78]});}
-function IngredientChip({name,chosen,onToggle}:{name:string;chosen:boolean;onToggle:()=>void}){return React.createElement('button',{type:'button',className:chosen?'chosen':'',onClick:onToggle},chosen?React.createElement(Check,{size:13}):React.createElement(Plus,{size:13}),' ',name);}
-function App(){const[page,setPage]=useState('home'),[query,setQuery]=useState(''),[province,setProvince]=useState('全部'),[flavor,setFlavor]=useState('全部'),[picked,setPicked]=useState<string[]>([]),[active,setActive]=useState<any>(null),[routeDish,setRouteDish]=useState('全部');const toggleIngredient=(name:string)=>{setPicked(current=>current.includes(name)?current.filter(item=>item!==name):current.concat(name));};const provinces=useMemo(()=>['全部',...Array.from(new Set(dishes.map(d=>d['省份'])))],[]);const flavors=useMemo(()=>['全部',...Array.from(new Set(dishes.map(d=>d['味型'])))],[]);const ingredients=useMemo(()=>{let m=new Map<string,number>();dishes.forEach(d=>d.ingredients_list.forEach((x:string)=>m.set(x,(m.get(x)||0)+1)));return [...m].sort((a,b)=>b[1]-a[1]);},[]);const ingredientButtons=ingredients.slice(0,54).map(([name])=>React.createElement(IngredientChip,{key:name,name,chosen:picked.includes(name),onToggle:function(){toggleIngredient(name);}}));const filtered=dishes.filter(d=>(province==='全部'||d['省份']===province)&&(flavor==='全部'||d['味型']===flavor)&&(`${d['菜名']} ${d['省份']} ${d['城市']} ${d['食材']} ${d['标签']}`).toLowerCase().includes(query.toLowerCase()));const labResults=picked.length?dishes.filter(d=>picked.every(p=>d.ingredients_list.includes(p))):[];const routeNames=[...new Set(routes.map(r=>r['菜名']))];const shownRoutes=routes.filter(r=>routeDish==='全部'||r['菜名']===routeDish);const cityKeys=Object.keys(coords).sort((a,b)=>b.length-a.length);const locate=(place:string):[number,number]|undefined=>{const clean=place.replace(/自治区|特别行政区|省|市|地区|自治州/g,'');const key=cityKeys.find(k=>clean.includes(k));return key?coords[key]:undefined;};const routeGroups=routeNames.map(name=>({name,items:routes.filter(r=>r['菜名']===name).map((r:any)=>({...r,coord:locate(r['地点'])})).filter((r:any)=>r.coord)})).filter(g=>g.items.length>1);const endpoints=routeNames.map(name=>{const rows=routes.filter(r=>r['菜名']===name);const last=rows[rows.length-1];const dish=dishes.find(d=>d['菜名']===name);return last&&dish?{name,dish,place:last['地点'],time:last['时间'],...locatePlace(last['地点'],(dish['城市']||'')+' '+(dish['省份']||''))}:null;}).filter(Boolean) as any[];const visibleEndpoints=endpoints.filter(x=>routeDish==='全部'||x.name===routeDish);const mapPoints=visibleEndpoints.map((p:any,i:number)=>{const same=visibleEndpoints.filter((q:any)=>q.center[0]===p.center[0]&&q.center[1]===p.center[1]);const idx=same.findIndex((q:any)=>q.name===p.name);const angle=(idx/Math.max(1,same.length))*Math.PI*2-Math.PI/2;const spread=same.length>1?Math.min(42,22+same.length*3):0;return{...p,dx:Math.cos(angle)*spread,dy:Math.sin(angle)*spread,color:palette[i%palette.length]};});
-const networkNodes=ingredients.slice(0,24).map(([name,count],i)=>{const a=i*2.399,r=95+(i%4)*37;return{name,count,x:50+Math.cos(a)*r/5.4,y:50+Math.sin(a)*r/3.4};});const networkEdges:any[]=[];for(let i=0;i<networkNodes.length;i++)for(let j=i+1;j<networkNodes.length;j++){const shared=dishes.filter(d=>(d.ingredients_list||[]).includes(networkNodes[i].name)&&(d.ingredients_list||[]).includes(networkNodes[j].name)).length;if(shared>=2)networkEdges.push({a:i,b:j,w:shared});}return <div className="app"><header className="topbar"><a className="brand" onClick={()=>setPage('home')}><span className="brand-mark">山</span><span>山海食集<small>SHAN HAI · FOOD ATLAS</small></span></a><nav>{nav.map(([id,label],i)=><button className={page===id?'active':''} onClick={()=>setPage(id)} key={id}><i>0{i+1}</i>{label}</button>)}</nav><div className="top-right"><span>一席风味，万里山河</span><button className="round" onClick={()=>setPage('atlas')}><ArrowUpRight size={17}/></button></div></header>
-<main><AnimatePresence mode="wait"><motion.div key={page} initial={{opacity:0,y:34,x:18,scale:.985,filter:'blur(8px)'}} animate={{opacity:1,y:0,x:0,scale:1,filter:'blur(0px)'}} exit={{opacity:0,y:-24,x:-12,scale:.99,filter:'blur(7px)'}} transition={{duration:.68,ease:[.22,1,.36,1]}} style={{transformOrigin:'50% 18%',willChange:'transform,opacity,filter'}}>
-{page==='home'&&<section className="hero"><div className="hero-grain"/><div className="hero-meta"><span>AN EXPLORATION OF CHINESE CUISINE</span><span>VOL. 01 — 2025</span></div><div className="hero-copy"><div className="eyebrow"><span/> 从一味出发，循山海而行</div><h1>中国风味<br/><em>自有山海。</em></h1><p>一张地图，记录味道走过的路；<br/>一张食谱，收藏土地与时间的相逢。</p><button className="cta" onClick={()=>setPage('routes')}>开启风味旅程 <ArrowUpRight size={17}/></button></div><div className="hero-art editorial-food-art"><div className="sun-disc"/><div className="art-ring ring1"/><div className="art-ring ring2"/><div className="hero-dish hero-dish-main"><img src="/images/佛跳墙.jpg" loading="eager"/><span>福州 · 山海珍味</span></div><div className="hero-dish hero-dish-left"><img src="/images/麻婆豆腐.jpg" loading="lazy"/><span>川味 · 麻辣鲜香</span></div><div className="hero-dish hero-dish-right"><img src="/images/龙井虾仁.jpg" loading="lazy"/><span>江南 · 清鲜雅致</span></div><div className="art-stamp">食<br/>之<br/>有<br/>味</div><span className="art-caption">食材 · 火候 · 人间</span></div><div className="hero-bottom"><span>SCROLL TO DISCOVER <ArrowDown size={13}/></span><span>105 道风味记录　·　18 道菜的迁徙轨迹</span></div><div className="hero-index">01 <b>/</b> 05</div></section>}
-{page==='routes'&&<section className="page-section"><div className="section-head"><div><div className="eyebrow"><span/> A MAP OF TASTE</div><h2>让一道菜<span>，落在它的山海之间。</span></h2><p>不再用线条替历史下结论。把每道菜的最后一个收录地点，做成地图上的风味标本。</p></div><div className="stat-block"><strong>{routeNames.length.toString().padStart(2,'0')}</strong><small>道菜的地理注脚</small></div></div><div className="map-toolbar"><label>风味终点</label><select value={routeDish} onChange={e=>setRouteDish(e.target.value)}><option>全部</option>{routeNames.map(n=><option key={n}>{n}</option>)}</select><span>{visibleEndpoints.length} 个终点标本</span><div className="map-legend"><i/>节点　<i className="region-dot"/>区域范围</div></div><div className="map-shell"><MapContainer center={[32,108]} zoom={4} minZoom={3} maxZoom={8} scrollWheelZoom={true} className="map"><TileLayer attribution='&copy; OpenStreetMap &copy; CARTO' url="https://{s}.basemaps.cartocdn.com/light_nolabels/{z}/{x}/{y}{r}.png"/>{mapPoints.filter((p:any)=>p.region).map((p:any)=><Circle key={'region-'+p.name} center={p.center} radius={p.place.includes("美国")?550000:p.place.includes("东北")?260000:125000} pathOptions={{color:p.color,weight:1.5,opacity:.75,fillColor:p.color,fillOpacity:.12,dashArray:'2 8',lineCap:'round'}}/>)}{mapPoints.map((p:any)=><Marker key={p.name} position={p.center} icon={dishPin(p.dish,p.color,p.dx,p.dy)}><Popup><b>{p.name}</b><br/>{p.time} · {p.place}<br/>最后收录地点；区域定位为概略范围</Popup></Marker>)}</MapContainer><div className="map-note"><span>FIELD NOTES / 01</span><b>风味从不静止</b><p>每枚图章展示一道菜最后收录的地点。标记为城市级近似定位；region 资料以半透明圆域表示，不代表精确边界。</p><small>点击地图上的节点，查看时间与地点</small></div></div><div className="timeline-strip"><span>风味终点</span>{visibleEndpoints.map((p:any)=><div className="timeline-route" key={p.name}><b>{p.name}</b><small>{p.place}</small><em>{p.time}</em></div>)}</div></section>}
-{page==='network'&&<section className="page-section"><div className="section-head"><div><div className="eyebrow"><span/> INGREDIENT CONSTELLATION</div><h2>食材之间<span>，自有引力。</span></h2><p>从105道菜的食材清单中，观察高频食材如何相遇。食材之间的连线代表共现关系，节点大小代表出现次数。</p></div><div className="stat-block"><strong>{ingredients.length}</strong><small>种食材词条</small></div></div><div className="network-layout"><div className="network-visual"><svg className="network-links" viewBox="0 0 100 100" preserveAspectRatio="none">{networkEdges.map((e:any,i:number)=><line key={i} x1={networkNodes[e.a].x} y1={networkNodes[e.a].y} x2={networkNodes[e.b].x} y2={networkNodes[e.b].y} stroke="#a9795c" strokeOpacity={Math.min(.55,.12+e.w*.045)} strokeWidth={Math.min(1.2,.25+e.w*.08)}/>)}</svg><div className="network-orbit o1"/><div className="network-orbit o2"/><div className="network-core">山海<br/><small>共味</small></div>{networkNodes.map((n:any)=><button key={n.name} className="node" style={{left:n.x+'%',top:n.y+'%',width:Math.min(70,24+n.count*2)+'px',height:Math.min(70,24+n.count*2)+'px'}} title={n.name+' · '+n.count+'次'} onClick={()=>{setPicked([n.name]);setPage('lab')}}><span>{n.name}</span></button>)}</div><div className="rank-panel"><div className="panel-kicker">MOST FREQUENT / TOP 12</div><h3>常见的风味主角</h3>{ingredients.slice(0,12).map(([name,count],i)=><div className="rank-row" key={name}><span>{String(i+1).padStart(2,'0')}</span><b>{name}</b><div><i style={{width:(count/ingredients[0][1]*100)+'%'}}/></div><strong>{count}</strong></div>)}<p className="method-note">统计口径：对菜品信息表“食材”字段按分隔符拆分后计数；同一道菜中重复词条按一次处理。</p></div></div></section>}
-{page==='lab'&&<section className="page-section"><div className="section-head"><div><div className="eyebrow"><span/> THE FLAVOR WORKSHOP</div><h2>把食材放在一起<span>，看看会发生什么。</span></h2><p>选择你手边的食材，系统会从菜品清单中找出同时包含所有已选食材的菜。</p></div><div className="stat-block"><strong>{picked.length.toString().padStart(2,'0')}</strong><small>已选食材</small></div></div><div className="lab-layout"><div className="ingredient-picker"><div className="panel-kicker">PICK YOUR INGREDIENTS</div><div className="ingredient-cloud">{ingredientButtons}</div><button className="clear-btn" onClick={()=>setPicked([])}>清空选择 <X size={13}/></button></div><div className="lab-results"><div className="panel-kicker">MATCHING DISHES / {labResults.length}</div>{picked.length===0?<div className="empty-state"><Utensils size={30}/><b>先挑选几样食材</b><p>从左侧选择食材，寻找可以组合出的菜品。</p></div>:labResults.length===0?<div className="empty-state"><Compass size={30}/><b>暂时没有完全匹配的菜</b><p>试着减少一种食材，或换一组搭配。</p></div>:<div className="result-list">{labResults.map(d=><button className="result-card" key={d['菜名']} onClick={()=>setActive(d)}>{d.image&&<img src={encodeURI(d.image)} loading="lazy" onError={e=>{(e.currentTarget as HTMLImageElement).style.display='none'}}/>}<span><b>{d['菜名']}</b><small>{d['省份']} · {d['味型']}</small></span><ArrowUpRight size={16}/></button>)}</div>}</div></div></section>}
-{page==='atlas'&&<section className="page-section"><div className="section-head"><div><div className="eyebrow"><span/> THE CULINARY ATLAS</div><h2>人间烟火<span>，尽在一席。</span></h2><p>从地方风物到家常滋味，翻阅这份中国美食图鉴。</p></div><div className="stat-block"><strong>105</strong><small>道菜品档案</small></div></div><div className="filters"><div className="searchbox"><Search size={16}/><input placeholder="搜索菜名、食材、城市…" value={query} onChange={e=>setQuery(e.target.value)}/></div><select value={province} onChange={e=>setProvince(e.target.value)}>{provinces.map(p=><option key={p}>{p}</option>)}</select><select value={flavor} onChange={e=>setFlavor(e.target.value)}>{flavors.map(p=><option key={p}>{p}</option>)}</select><span><SlidersHorizontal size={14}/> {filtered.length} 道结果</span></div><div className="dish-grid">{filtered.map((d,i)=><motion.button layout className="dish-card" key={d['菜名']} onClick={()=>setActive(d)} initial={{opacity:0,y:15}} animate={{opacity:1,y:0}} transition={{delay:Math.min(i*.018,.25)}}><div className="dish-image">{d.image?<img src={encodeURI(d.image)} loading="lazy" onError={e=>{(e.currentTarget as HTMLImageElement).style.display='none'}}/>:<div className="no-image">山海食味</div>}<span>{d['省份']}</span><i><ArrowUpRight size={17}/></i></div><div className="dish-info"><h3>{d['菜名']}</h3><p>{d['城市']}　/　{d['味型']}</p><small>{d['技法']}</small></div></motion.button>)}</div></section>}
-</motion.div></AnimatePresence></main><footer><div className="footer-brand">山海食集 <span>SHAN HAI FOOD ATLAS</span></div><p>以食为引，循味而行。<br/>让每一道菜，都有自己的山海故事。</p><div>DATA ARCHIVE · 105 DISHES · 45 ROUTE NODES</div></footer>
-<AnimatePresence>{active&&<motion.div className="modal-backdrop" initial={{opacity:0}} animate={{opacity:1}} exit={{opacity:0}} onClick={()=>setActive(null)}><motion.div className="dish-modal" initial={{y:35,opacity:0,scale:.98}} animate={{y:0,opacity:1,scale:1}} exit={{y:20,opacity:0}} onClick={e=>e.stopPropagation()}><button className="modal-close" onClick={()=>setActive(null)}><X/></button>{active.image&&<img className="modal-photo" src={active.image}/>}<div className="modal-content"><div className="eyebrow"><span/> DISH ARCHIVE / {active['省份']}</div><h2>{active['菜名']}</h2><div className="modal-meta">{active['省份']} · {active['城市']}　/　{active['味型']}　/　{active['技法']}</div><p>{active['介绍']||'这道菜的详细介绍尚未收录。'}</p><div className="modal-ingredients"><b>主要食材</b><div>{active.ingredients_list.map((x:string)=><span key={x}>{x}</span>)}</div></div></div></motion.div></motion.div>}</AnimatePresence>
-</div>}
+import React, { useMemo, useState } from 'react';
+import { AnimatePresence, motion } from 'framer-motion';
+import { ArrowDown, ArrowUpRight, BookOpen, Compass, Flame, MapPin, Network, Search, SlidersHorizontal, Sparkles, Utensils, X } from 'lucide-react';
+import { Circle, MapContainer, Marker, Popup, TileLayer } from 'react-leaflet';
+import L from 'leaflet';
+import dishesData from './data/dishes.json';
+import routesData from './data/routes.json';
+
+type Dish = Record<string, any>;
+type Route = Record<string, any>;
+const dishes = dishesData as Dish[];
+const routes = routesData as Route[];
+const nav = [
+  ['home', '风味序章'],
+  ['routes', '味道迁徙'],
+  ['network', '食材关系'],
+  ['lab', '搭配实验室'],
+  ['atlas', '美食图鉴'],
+];
+const colors = ['#a8502f', '#5f6b47', '#c8963e', '#7b3343'];
+
+const locations: Record<string, [number, number]> = {
+  成都: [30.5728, 104.0668], 香港: [22.3193, 114.1694], 台湾: [23.7, 121], 美国: [39.8, -98.6],
+  北京: [39.9042, 116.4074], 济宁: [35.4146, 116.5871], 滕州: [35.077, 117.15], 吐鲁番: [42.95, 89.18],
+  长崎: [32.7503, 129.8777], 杭州: [30.2741, 120.1551], 苏州: [31.2989, 120.5853], 南京: [32.0603, 118.7969],
+  广州: [23.1291, 113.2644], 福州: [26.0745, 119.2965], 长沙: [28.2282, 112.9388], 武汉: [30.5928, 114.3055],
+  西安: [34.3416, 108.9398], 重庆: [29.563, 106.5516], 上海: [31.2304, 121.4737], 天津: [39.0842, 117.201],
+  扬州: [32.3942, 119.4129], 泉州: [24.8741, 118.6757], 沈阳: [41.8057, 123.4315], 哈尔滨: [45.8038, 126.535],
+  澳门: [22.1987, 113.5439], 厦门: [24.4798, 118.0894], 台南: [22.9999, 120.2269], 台州: [28.6564, 121.4208],
+  嘉兴: [30.7461, 120.7555], 太原: [37.8706, 112.5489], 宿州: [33.6464, 116.9639], 常熟: [31.6539, 120.7522],
+  广水: [31.6199, 113.826], 开封: [34.7972, 114.3076], 徐州: [34.2044, 117.2858], 德州: [37.4355, 116.3593],
+  禹城: [36.93, 116.64], 昆明: [24.8801, 102.8329], 正定: [38.1462, 114.5703], 永州: [26.4203, 111.6134],
+  洛阳: [34.6197, 112.454], 济南: [36.6512, 117.1201], 湘潭: [27.8297, 112.944], 绍兴: [30.0303, 120.5802],
+  肇庆: [23.0469, 112.4653], 蒙自: [23.3962, 103.3649], 达州: [31.2096, 107.468], 钟祥: [31.1678, 112.587],
+  镇江: [32.1878, 119.425], 长春: [43.8171, 125.3235], 顺德: [22.805, 113.293], 黄山: [29.7147, 118.3376],
+  绩溪: [30.07, 118.58], 丰都: [29.863, 107.731], 新加坡: [1.3521, 103.8198], 澳大利亚: [-25.3, 133.8], 法国: [46.2, 2.2],
+};
+const regions: Record<string, [number, number]> = {
+  中原: [34.2, 112], 江南: [31.1, 120.2], 湖南: [27.6, 111.7], 广东: [23.4, 113.2],
+  吉林: [43.9, 126.5], 新疆: [41.7, 86.5], 安徽: [31.8, 117.2], 山东: [36.3, 118.0],
+  福建: [26.1, 118.0], 四川: [30.6, 102.8], 东北: [43.2, 126.0], 日本: [36.2, 138.2],
+  澳大利亚: [-25.3, 133.8], 法国: [46.2, 2.2], 美国: [39.8, -98.6], 台湾: [23.7, 121],
+};
+const cityKeys = Object.keys(locations).sort((a, b) => b.length - a.length);
+const regionKeys = Object.keys(regions).sort((a, b) => b.length - a.length);
+function coordinateFor(place: string) {
+  const normalized = (place || '').replace(/自治区|特别行政区|省|市|地区|自治州/g, '');
+  const city = cityKeys.find((key) => normalized.includes(key));
+  if (city) return { center: locations[city], region: false };
+  const region = regionKeys.find((key) => normalized.includes(key));
+  return region ? { center: regions[region], region: true } : null;
+}
+function periodOrder(value: string) {
+  const match = value.match(/\d{3,4}/);
+  if (match) return Number(match[0]);
+  const order: Record<string, number> = {
+    夏: -2000, 商: -1600, 周: -1046, 春秋: -770, 战国: -475, 秦: -221, 汉: -206, 三国: 220,
+    晋: 265, 南北朝: 420, 隋: 581, 唐: 618, 五代: 907, 北宋: 960, 南宋: 1127, 宋: 960,
+    元: 1271, 明: 1368, 清: 1644, 民国: 1912, 江户: 1603, 上世纪: 1900, 20世纪: 1900,
+  };
+  const key = Object.keys(order).find((period) => value.includes(period));
+  if (!key) return Number.MAX_SAFE_INTEGER;
+  if (value.includes('中期')) return order[key] + 50;
+  if (value.includes('后期')) return order[key] + 80;
+  if (value.includes('年间')) return order[key] + 20;
+  return order[key];
+}
+function imagePath(dish?: Dish) {
+  return dish?.image || dish?.['图片URL']?.replace(/^/, '/');
+}
+function safeName(value: string) {
+  return String(value).replace(/[<>&"]/g, '');
+}
+function makeMapIcon(route: Route, offsetX: number, offsetY: number, color: string) {
+  const dish = dishes.find((item) => item['菜名'] === route['菜名']);
+  const name = safeName(route['菜名']);
+  const source = encodeURI(imagePath(dish) || '');
+  const html = '<div class="route-pin" style="--pin-color:' + color + ';--pin-x:' + offsetX + 'px;--pin-y:' + offsetY + 'px"><img src="' + source + '" alt="' + name + '"/><span>' + name + '</span></div>';
+  return L.divIcon({ className: 'route-pin-wrap', html, iconSize: [146, 50], iconAnchor: [73 - offsetX, 46 - offsetY], popupAnchor: [0, -40] });
+}
+
+function IngredientArt({ name, variant = 0 }: { name: string; variant?: number }) {
+  const green = ['#5f6b47', '#879264', '#b8c394'][variant % 3];
+  const red = ['#a8502f', '#c7794e', '#e0a26d'][variant % 3];
+  const gold = ['#c8963e', '#e2bd68', '#ad772a'][variant % 3];
+  const isLeaf = /菜|葱|草|叶|茶|菇|香菇|芹|蒜/.test(name);
+  const isFruit = /椒|柿|枣|梅|山楂|柑|橘|瓜|桃/.test(name);
+  const isGrain = /米|面|豆|莲|薯|芋|笋/.test(name);
+  const fill = isLeaf ? green : isFruit ? red : isGrain ? gold : '#b86d55';
+  return <svg className="ingredient-art" viewBox="0 0 120 100" role="img" aria-label={name}>
+    <path d="M16 80C24 63 21 39 38 22c13-13 34-11 43 4 20-4 29 11 23 29 3 14-8 27-24 26H37c-9 0-16 0-21-1Z" fill="#fffaf0" opacity=".62"/>
+    {isLeaf ? <g><path d="M20 69C34 48 54 31 95 22 88 53 62 78 26 78Z" fill={fill}/><path d="M28 72C48 56 65 43 89 28" fill="none" stroke="#f5ebd5" strokeWidth="3"/><path d="M47 58 43 42M64 47l1-17M58 51l18 2" stroke="#f5ebd5" strokeWidth="2"/></g>
+    : isFruit ? <g><path d="M38 35c2-11 15-17 23-8 8-9 23-4 23 9 11 3 16 15 10 26-8 15-25 24-35 24S31 69 28 57c-3-10 1-19 10-22Z" fill={fill}/><path d="M58 29c5-12 13-14 22-13-4 8-11 12-22 13Z" fill={green}/><path d="M50 43c6 5 8 14 4 22" stroke="#f5d39b" strokeWidth="3" opacity=".7"/></g>
+    : isGrain ? <g><path d="M27 65c15-27 42-40 72-37-4 29-31 51-67 51Z" fill={fill}/><path d="M38 70c18-14 33-24 55-34" stroke="#fff0c9" strokeWidth="3"/><circle cx="47" cy="59" r="4" fill="#fff0c9"/><circle cx="60" cy="51" r="4" fill="#fff0c9"/><circle cx="74" cy="44" r="4" fill="#fff0c9"/></g>
+    : <g><path d="M24 42c0-15 15-22 36-22s36 7 36 22v24c0 17-16 24-36 24S24 83 24 66Z" fill={fill}/><path d="M26 43c0-9 16-15 34-15s34 6 34 15-16 14-34 14-34-5-34-14Z" fill="#e6a17d"/><path d="M39 44c9-5 21-7 39-3" stroke="#f8d9bc" strokeWidth="4" opacity=".8"/></g>}
+    <path d="M20 82h82" stroke="#8b7056" strokeWidth="2" strokeLinecap="round" opacity=".4"/>
+  </svg>;
+}
+function IngredientTile({ name, count, selected, disabled, variant, onClick, onDragStart }: { name: string; count: number; selected: boolean; disabled?: boolean; variant: number; onClick: () => void; onDragStart: (event: React.DragEvent) => void }) {
+  return <button type="button" draggable={!disabled} onDragStart={onDragStart} onClick={onClick} aria-pressed={selected} disabled={disabled} className={'ingredient-tile' + (selected ? ' is-selected' : '') + (disabled ? ' is-disabled' : '')}>
+    <span className="ingredient-cutout"><IngredientArt name={name} variant={variant}/><i className="paper-shadow"/></span>
+    <b>{name}</b><small>{count} 道菜</small>
+    {selected && <span className="selected-seal">已入罐</span>}
+  </button>;
+}
+
+function App() {
+  const [page, setPage] = useState('home');
+  const [query, setQuery] = useState('');
+  const [province, setProvince] = useState('全部');
+  const [flavor, setFlavor] = useState('全部');
+  const [picked, setPicked] = useState<string[]>([]);
+  const [active, setActive] = useState<Dish | null>(null);
+  const [routeDish, setRouteDish] = useState('全部');
+  const [focusIngredient, setFocusIngredient] = useState('');
+  const [cooking, setCooking] = useState(false);
+  const [revealed, setRevealed] = useState(false);
+  const [showAll, setShowAll] = useState(false);
+
+  const provinces = useMemo(() => ['全部', ...Array.from(new Set(dishes.map((dish) => dish['省份'])))], []);
+  const flavors = useMemo(() => ['全部', ...Array.from(new Set(dishes.map((dish) => dish['味型'])))], []);
+  const ingredients = useMemo(() => {
+    const counts = new Map<string, number>();
+    dishes.forEach((dish) => (dish.ingredients_list || []).forEach((name: string) => counts.set(name, (counts.get(name) || 0) + 1)));
+    return Array.from(counts.entries()).sort((a, b) => b[1] - a[1]);
+  }, []);
+  const ingredientCount = (name: string) => ingredients.find(([item]) => item === name)?.[1] || 1;
+  const matchingDishes = picked.length ? dishes.filter((dish) => picked.every((item) => (dish.ingredients_list || []).includes(item))) : [];
+  const candidates = useMemo(() => {
+    const subset = picked.length ? dishes.filter((dish) => picked.every((item) => (dish.ingredients_list || []).includes(item))) : dishes;
+    const allowed = new Set<string>();
+    subset.forEach((dish) => (dish.ingredients_list || []).forEach((name: string) => { if (!picked.includes(name)) allowed.add(name); }));
+    return ingredients.filter(([name]) => allowed.has(name));
+  }, [picked, ingredients]);
+  const ingredientNodes = useMemo(() => ingredients.map(([name, count]) => ({ name, count })), [ingredients]);
+  const networkMain = focusIngredient || ingredientNodes[0]?.name || '';
+  const related = useMemo(() => {
+    if (!networkMain) return [];
+    return ingredientNodes.map((node) => {
+      const shared = dishes.filter((dish) => (dish.ingredients_list || []).includes(networkMain) && (dish.ingredients_list || []).includes(node.name));
+      return { ...node, shared: shared.length, dishes: shared };
+    }).filter((node) => node.name !== networkMain && node.shared > 0).sort((a, b) => b.shared - a.shared || b.count - a.count).slice(0, 8);
+  }, [networkMain, ingredientNodes]);
+  const routeNames = useMemo(() => Array.from(new Set(routes.map((route) => route['菜名'] as string))), []);
+  const visibleRoutes = routes.filter((route) => routeDish === '全部' || route['菜名'] === routeDish);
+  const routeGroups = useMemo(() => routeNames.map((name) => ({
+    name,
+    dish: dishes.find((dish) => dish['菜名'] === name),
+    items: routes.filter((route) => route['菜名'] === name).slice().sort((a, b) => periodOrder(a['时间']) - periodOrder(b['时间'])),
+  })), [routeNames]);
+  const filteredDishes = dishes.filter((dish) =>
+    (province === '全部' || dish['省份'] === province) &&
+    (flavor === '全部' || dish['味型'] === flavor) &&
+    (String([dish['菜名'], dish['省份'], dish['城市'], dish['食材'], dish['标签']].join(' ')).toLowerCase().includes(query.toLowerCase()))
+  );
+
+  const toggleIngredient = (name: string) => {
+    setRevealed(false);
+    setPicked((current) => current.includes(name) ? current.filter((item) => item !== name) : current.concat(name));
+  };
+  const dropIngredient = (event: React.DragEvent) => {
+    event.preventDefault();
+    const name = event.dataTransfer.getData('text/plain');
+    if (name && (candidates.some(([item]) => item === name) || picked.includes(name))) toggleIngredient(name);
+  };
+  const cook = () => {
+    if (picked.length < 2 || !matchingDishes.length || cooking) return;
+    setRevealed(false);
+    setCooking(true);
+    window.setTimeout(() => { setCooking(false); setRevealed(true); }, 2300);
+  };
+  const resetLab = () => { setPicked([]); setCooking(false); setRevealed(false); };
+
+  return <div className="app">
+    <header className="topbar">
+      <button className="brand" onClick={() => setPage('home')} aria-label="返回风味序章"><span className="brand-mark">山</span><span>山海食集<small>SHAN HAI · FOOD ATLAS</small></span></button>
+      <nav aria-label="主要章节">{nav.map(([id, label], index) => <button key={id} className={page === id ? 'active' : ''} onClick={() => setPage(id)}><i>0{index + 1}</i>{label}</button>)}</nav>
+      <div className="top-right"><span>一席风味，万里山河</span><button className="round" onClick={() => setPage('atlas')} aria-label="打开美食图鉴"><BookOpen size={17}/></button></div>
+    </header>
+
+    <main><AnimatePresence mode="wait">
+      <motion.div key={page} className="chapter" initial={{ opacity: 0, y: 28, filter: 'blur(8px)' }} animate={{ opacity: 1, y: 0, filter: 'blur(0)' }} exit={{ opacity: 0, y: -20, filter: 'blur(6px)' }} transition={{ duration: .62, ease: [.22, 1, .36, 1] }}>
+        {page === 'home' && <section className="hero">
+          <div className="hero-grain"/><div className="hero-meta"><span>AN EXPLORATION OF CHINESE CUISINE</span><span>VOL. 01 — 山海食集</span></div>
+          <div className="hero-copy"><div className="eyebrow"><span/> 从一味出发，循山海而行</div><h1>中国风味<br/><em>自有山海。</em></h1>
+            <p>让食材与土地相遇，让一道菜的迁徙有迹可循。<br/>循着纸上的墨香，翻开中国饮食的风物志。</p>
+            <button className="cta" onClick={() => setPage('routes')}>循味而行 <ArrowUpRight size={17}/></button>
+            <div className="hero-numbers"><span><b>105</b> 道风味</span><i/><span><b>18</b> 道迁徙</span><i/><span><b>45</b> 个地点</span></div>
+          </div>
+          <div className="hero-art">
+            <div className="hero-disc"/><div className="paper-frame frame-back"><span>风物 / 01</span></div>
+            <figure className="hero-photo hero-photo-main"><img src="/images/佛跳墙.jpg" alt="佛跳墙" fetchPriority="high"/><figcaption>福州 · 山海珍味 <b>图一</b></figcaption></figure>
+            <figure className="hero-photo hero-photo-small"><img src="/images/麻婆豆腐.jpg" alt="麻婆豆腐"/><figcaption>川味 · 麻辣鲜香</figcaption></figure>
+            <span className="hero-stamp">食<br/>之<br/>有<br/>味</span><span className="hero-caption">以食为引<br/>循味而行</span>
+          </div>
+          <div className="hero-bottom"><span>SCROLL TO DISCOVER <ArrowDown size={13}/></span><span>纸上饮食志　·　中国传统风味</span></div>
+          <div className="hero-index">01 <b>/</b> 05</div>
+        </section>}
+
+        {page === 'routes' && <section className="page-section route-page">
+          <div className="section-head"><div><div className="eyebrow"><span/> A MAP OF TASTE</div><h2>一味一程<span>，在山海之间。</span></h2><p>四十五条原始地点记录，按菜品归组，沿各自的时间脉络展开。</p></div><div className="stat-block"><strong>45</strong><small>条地点记录 · {routeNames.length} 道菜</small></div></div>
+          <div className="map-toolbar"><label htmlFor="route-dish">选一道菜，循它的路</label><select id="route-dish" value={routeDish} onChange={(event) => setRouteDish(event.target.value)}><option>全部</option>{routeNames.map((name) => <option key={name}>{name}</option>)}</select><span>{visibleRoutes.length} / 45 条地点记录</span><div className="map-legend"><i/>城市节点　<i className="region-dot"/>区域范围</div></div>
+          <div className="map-layout">
+            <div className="route-ledger">
+              <div className="ledger-top"><span>迁徙笺 / {routeDish === '全部' ? '十八味' : routeDish}</span><small>按记录时间排序</small></div>
+              {routeGroups.filter((group) => routeDish === '全部' || group.name === routeDish).map((group, groupIndex) => <article className="route-group" key={group.name} style={{ '--route-color': colors[groupIndex % colors.length] } as React.CSSProperties}>
+                <button className="route-group-title" onClick={() => setRouteDish(routeDish === group.name ? '全部' : group.name)}><span className="route-count">{String(group.items.length).padStart(2, '0')}</span><b>{group.name}</b><small>{group.dish?.['省份']} · {group.dish?.['城市']}</small></button>
+                <ol>{group.items.map((route, index) => <li key={group.name + route['时间'] + route['地点']}><i className={route['节点类型'] === 'region' ? 'region-node' : ''}/><span>{route['时间']}</span><b>{route['地点']}</b>{index < group.items.length - 1 && <em/>}</li>)}</ol>
+              </article>)}
+            </div>
+            <div className="map-shell"><MapContainer center={[32, 106]} zoom={3} minZoom={2} maxZoom={8} scrollWheelZoom className="map">
+              <TileLayer attribution='&copy; OpenStreetMap &copy; CARTO' url="https://{s}.basemaps.cartocdn.com/light_nolabels/{z}/{x}/{y}{r}.png"/>
+              {visibleRoutes.map((route, index) => { const found = coordinateFor(route['地点']); if (!found) return null; const same = visibleRoutes.filter((item) => { const other = coordinateFor(item['地点']); return other?.center[0] === found.center[0] && other?.center[1] === found.center[1]; }); const position = same.findIndex((item) => item === route); const angle = (position / Math.max(same.length, 1)) * Math.PI * 2 - Math.PI / 2; const spread = same.length > 1 ? Math.min(58, 18 + same.length * 6) : 0; const dish = dishes.find((item) => item['菜名'] === route['菜名']); const color = colors[routeNames.indexOf(route['菜名']) % colors.length]; return found.region || route['节点类型'] === 'region' ? <React.Fragment key={'circle-' + index}><Circle center={found.center} radius={route['地点'].includes('美国') ? 1400000 : route['地点'].includes('澳大利亚') ? 1300000 : 190000} pathOptions={{ color, weight: 1.4, opacity: .68, fillColor: color, fillOpacity: .12, dashArray: '4 7' }}/><Marker position={found.center} icon={makeMapIcon(route, Math.cos(angle) * spread, Math.sin(angle) * spread, color)}><Popup><b>{route['菜名']}</b><br/>{route['时间']} · {route['地点']}<br/>原始记录：区域节点</Popup></Marker></React.Fragment> : <Marker key={'point-' + index} position={found.center} icon={makeMapIcon(route, Math.cos(angle) * spread, Math.sin(angle) * spread, color)}><Popup><b>{route['菜名']}</b><br/>{route['时间']} · {route['地点']}<br/><span>原始地点记录 · 城市定位</span></Popup></Marker>; })}
+            </MapContainer><div className="map-note"><span>FIELD NOTES / 01</span><b>地点依记录而落</b><p>照片标记锚定原始城市坐标；区域记录以范围圆呈现。地图只绘制数据中已有的45条记录。</p><small>点击标记查看菜名、时间与地点</small></div></div>
+          </div>
+        </section>}
+
+        {page === 'network' && <section className="page-section network-page">
+          <div className="section-head"><div><div className="eyebrow"><span/> INGREDIENT COMPANIONS</div><h2>食材相逢<span>，成就一席。</span></h2><p>选一味食材，沿着真实菜品里的共现关系，读懂它常与谁同席。</p></div><div className="stat-block"><strong>{ingredients.length}</strong><small>种食材 · 共现自105道菜</small></div></div>
+          <div className="network-controls"><label htmlFor="focus-ingredient">从一味食材开始</label><select id="focus-ingredient" value={networkMain} onChange={(event) => setFocusIngredient(event.target.value)}>{ingredients.map(([name]) => <option key={name}>{name}</option>)}</select><button className="text-link" onClick={() => { setPicked([networkMain]); setPage('lab'); }}>带入搭配实验室 <ArrowUpRight size={15}/></button></div>
+          <div className="companions-layout">
+            <div className="companion-map">
+              <div className="map-paper-label">共味图谱 <span>按共现菜品数排序</span></div>
+              <div className="companion-root"><IngredientArt name={networkMain}/><b>{networkMain}</b><small>常见主味</small></div>
+              <div className="companion-rows">{related.map((node, index) => <button className="companion-row" key={node.name} onClick={() => setFocusIngredient(node.name)}>
+                <span className="branch-line"><i/></span><span className="companion-art"><IngredientArt name={node.name} variant={index + 1}/></span>
+                <span className="companion-name"><b>{node.name}</b><small>在 {node.shared} 道菜中同席</small></span>
+                <span className="dish-proof">{node.dishes.slice(0, 3).map((dish) => <img key={dish['菜名']} src={encodeURI(imagePath(dish) || '')} alt={dish['菜名']} title={dish['菜名']}/>)}</span>
+                <span className="co-count">{node.shared}<small>道共现菜</small></span>
+              </button>)}</div>
+              <div className="method-note">关系依据：两种食材同时出现在同一道菜的原始 ingredients_list 中。只显示真实共现，不补充推测关系。</div>
+            </div>
+            <aside className="network-aside"><span className="panel-kicker">DISHES IN COMMON</span><h3>{networkMain}<br/><em>的同席菜谱</em></h3><p>以下菜品包含所选食材与图谱中高亮的搭档。</p>
+              <div className="shared-dish-list">{dishes.filter((dish) => (dish.ingredients_list || []).includes(networkMain)).slice(0, 6).map((dish) => <button key={dish['菜名']} onClick={() => setActive(dish)}><img src={encodeURI(imagePath(dish) || '')} alt={dish['菜名']}/><span><b>{dish['菜名']}</b><small>{dish['省份']} · {(dish.ingredients_list || []).length} 味</small></span><ArrowUpRight size={15}/></button>)}</div>
+            </aside>
+          </div>
+        </section>}
+
+        {page === 'lab' && <section className="page-section lab-page">
+          <div className="section-head"><div><div className="eyebrow"><span/> THE FLAVOR WORKSHOP</div><h2>把食材交给<span>这一罐山海。</span></h2><p>拖入食材剪纸，或轻点选择。每一步候选都来自真实菜谱共现。</p></div><div className="stat-block"><strong>{String(picked.length).padStart(2, '0')}</strong><small>味食入罐</small></div></div>
+          <div className="lab-layout">
+            <section className="ingredient-picker"><div className="picker-heading"><div><span className="panel-kicker">{picked.length ? 'NEXT INGREDIENTS' : 'CHOOSE YOUR FIRST FLAVOR'}</span><h3>{picked.length ? '下一味，循菜谱而来' : '挑一味，作为开篇'}</h3></div><span className="candidate-count">{candidates.length} 种可选</span></div>
+              <div className="ingredient-grid">{(showAll ? candidates : candidates.slice(0, 18)).map(([name], index) => <IngredientTile key={name} name={name} count={ingredientCount(name)} variant={index} selected={picked.includes(name)} onClick={() => toggleIngredient(name)} onDragStart={(event) => event.dataTransfer.setData('text/plain', name)}/>)}</div>
+              {candidates.length > 18 && <button className="show-more" onClick={() => setShowAll(!showAll)}>{showAll ? '收起' : '展开其余食材'} <ArrowDown size={13}/></button>}
+              {picked.length > 0 && <div className="candidate-note"><Sparkles size={14}/> 已从105道菜的真实食材表中缩小候选，只保留能与已选食材同菜出现的选项。</div>}
+            </section>
+            <section className="jar-column">
+              <div className={'jar-stage' + (cooking ? ' is-cooking' : '') + (revealed ? ' is-open' : '')} onDragOver={(event) => event.preventDefault()} onDrop={dropIngredient} aria-label="中式陶罐食材投放区">
+                <div className="steam steam-one"/><div className="steam steam-two"/><div className="steam steam-three"/>
+                <svg className="ceramic-jar" viewBox="0 0 360 340" aria-hidden="true">
+                  <defs><linearGradient id="clay" x1="0" x2="1"><stop offset="0" stopColor="#713928"/><stop offset=".22" stopColor="#a8502f"/><stop offset=".56" stopColor="#c7774c"/><stop offset="1" stopColor="#743c2c"/></linearGradient><linearGradient id="lid" x1="0" x2="0" y2="1"><stop stopColor="#d5aa6d"/><stop offset="1" stopColor="#8a4a34"/></linearGradient></defs>
+                  <ellipse cx="180" cy="293" rx="116" ry="18" fill="#5c4030" opacity=".14"/>
+                  <path d="M93 112c-6 31-28 54-27 101 2 67 49 105 114 105s112-38 114-105c1-47-21-70-27-101Z" fill="url(#clay)" stroke="#603a2c" strokeWidth="5"/>
+                  <ellipse cx="180" cy="111" rx="96" ry="21" fill="#e2bf8c" stroke="#754332" strokeWidth="5"/>
+                  <path d="M93 113c22 18 151 18 174 0M75 197c37 27 174 27 210 0M107 280c37 18 109 19 146 0" fill="none" stroke="#e1b37a" strokeWidth="5" opacity=".75"/>
+                  <path d="M143 214c19-8 56-8 75 0v46c-20 10-55 10-75 0Z" fill="#6d3b2c" opacity=".45"/><text x="180" y="247" textAnchor="middle" fill="#f2d4a2" fontFamily="serif" fontSize="27">山海</text>
+                  <g className="jar-lid"><path d="M94 108c10-21 30-34 54-39h64c24 5 44 18 54 39-20 13-152 13-172 0Z" fill="url(#lid)" stroke="#70402f" strokeWidth="5"/><ellipse cx="180" cy="68" rx="25" ry="12" fill="#cb9a5f" stroke="#70402f" strokeWidth="4"/><path d="M165 60c0-17 30-17 30 0" fill="none" stroke="#70402f" strokeWidth="5" strokeLinecap="round"/></g>
+                </svg>
+                <div className="jar-ingredients">{picked.map((name, index) => <span key={name} style={{ '--ingredient-delay': index * 70 + 'ms' } as React.CSSProperties}><IngredientArt name={name} variant={index}/></span>)}</div>
+                {!picked.length && <div className="jar-prompt"><span>DROP HERE</span><b>把一味食材<br/>轻放进陶罐</b><small>也可以点击左侧剪纸</small></div>}
+                {picked.length > 0 && <div className="jar-picked">{picked.map((name) => <span key={name}>{name}</span>)}</div>}
+                {cooking && <div className="cooking-seal"><Flame size={18}/> 文火慢炖</div>}
+              </div>
+              <div className="jar-actions"><button className="clear-btn" onClick={resetLab}>重新选味 <X size={13}/></button><span>{picked.length ? matchingDishes.length + ' 道菜谱相合' : '至少选择两味'}</span><button className="cook-btn" disabled={picked.length < 2 || !matchingDishes.length || cooking} onClick={cook}><Flame size={16}/>{cooking ? '正在成味…' : '合味开盅'}</button></div>
+              {revealed && <div className="reveal-panel"><div className="reveal-heading"><span className="eyebrow"><span/> 成味揭晓</span><small>{matchingDishes.length} 道相合菜谱</small></div><div className="reveal-dishes">{matchingDishes.slice(0, 4).map((dish) => <button key={dish['菜名']} className="reveal-card" onClick={() => setActive(dish)}><img src={encodeURI(imagePath(dish) || '')} alt={dish['菜名']}/><span><b>{dish['菜名']}</b><small>{dish['省份']} · {dish['味型']}</small></span><ArrowUpRight size={14}/></button>)}</div></div>}
+              {!revealed && picked.length > 0 && matchingDishes.length > 0 && <div className="match-hint"><Utensils size={15}/> 罐中食材已在 {matchingDishes.length} 道菜的记录中同席。合味后揭晓菜谱。</div>}
+            </section>
+          </div>
+        </section>}
+
+        {page === 'atlas' && <section className="page-section atlas-page"><div className="section-head"><div><div className="eyebrow"><span/> THE CULINARY ATLAS</div><h2>人间烟火<span>，尽在一席。</span></h2><p>以一张菜谱为引，翻阅风土、食材与火候留下的故事。</p></div><div className="stat-block"><strong>105</strong><small>道菜品档案</small></div></div>
+          <div className="filters"><label className="searchbox"><Search size={16}/><input aria-label="搜索菜名、食材、城市" placeholder="搜索菜名、食材、城市…" value={query} onChange={(event) => setQuery(event.target.value)}/></label><select aria-label="按省份筛选" value={province} onChange={(event) => setProvince(event.target.value)}>{provinces.map((value) => <option key={value}>{value}</option>)}</select><select aria-label="按味型筛选" value={flavor} onChange={(event) => setFlavor(event.target.value)}>{flavors.map((value) => <option key={value}>{value}</option>)}</select><span><SlidersHorizontal size={14}/> {filteredDishes.length} 道结果</span></div>
+          <div className="dish-grid">{filteredDishes.map((dish, index) => <motion.button layout className="dish-card" key={dish['菜名']} onClick={() => setActive(dish)} initial={{ opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: Math.min(index * .012, .22) }}><div className="dish-image"><img src={encodeURI(imagePath(dish) || '')} alt={dish['菜名']} loading="lazy" onError={(event) => { event.currentTarget.style.visibility = 'hidden'; }}/><span>{dish['省份']}</span><i><ArrowUpRight size={17}/></i></div><div className="dish-info"><h3>{dish['菜名']}</h3><p>{dish['城市']}　/　{dish['味型']}</p><small>{dish['技法']}</small></div></motion.button>)}</div>
+        </section>}
+      </motion.div>
+    </AnimatePresence></main>
+
+    <footer><div className="footer-brand">山海食集 <span>SHAN HAI FOOD ATLAS</span></div><p>以食为引，循味而行。<br/>让每一道菜，都有自己的山海故事。</p><div>DATA ARCHIVE · 105 DISHES · 45 ROUTE NODES</div></footer>
+    <AnimatePresence>{active && <motion.div className="modal-backdrop" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} onClick={() => setActive(null)}><motion.div className="dish-modal" initial={{ y: 28, opacity: 0 }} animate={{ y: 0, opacity: 1 }} exit={{ y: 18, opacity: 0 }} onClick={(event) => event.stopPropagation()}><button className="modal-close" onClick={() => setActive(null)} aria-label="关闭"><X/></button><img className="modal-photo" src={encodeURI(imagePath(active) || '')} alt={active['菜名']}/><div className="modal-content"><div className="eyebrow"><span/> DISH ARCHIVE / {active['省份']}</div><h2>{active['菜名']}</h2><div className="modal-meta">{active['省份']} · {active['城市']}　/　{active['味型']}　/　{active['技法']}</div><p>{active['介绍'] || '这道菜的详细介绍尚未收录。'}</p><div className="modal-ingredients"><b>主要食材</b><div>{(active.ingredients_list || []).map((name: string) => <span key={name}>{name}</span>)}</div></div><button className="text-link" onClick={() => { setPicked(active.ingredients_list || []); setRevealed(false); setActive(null); setPage('lab'); }}>把这些食材放进陶罐 <ArrowUpRight size={15}/></button></div></motion.div></motion.div>}</AnimatePresence>
+  </div>;
+}
+
 export default App;
+
