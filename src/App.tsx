@@ -56,7 +56,7 @@ function periodOrder(value: string) {
   const order: Record<string, number> = {
     夏: -2000, 商: -1600, 周: -1046, 春秋: -770, 战国: -475, 秦: -221, 汉: -206, 三国: 220,
     晋: 265, 南北朝: 420, 隋: 581, 唐: 618, 五代: 907, 北宋: 960, 南宋: 1127, 宋: 960,
-    元: 1271, 明: 1368, 清: 1644, 民国: 1912, 江户: 1603, 上世纪: 1900, 20世纪: 1900,
+    元: 1271, 明: 1368, 清: 1644, 民国: 1912, 江户: 1603, 上世纪: 1900, '20世纪': 1900,
   };
   const key = Object.keys(order).find((period) => value.includes(period));
   if (!key) return Number.MAX_SAFE_INTEGER;
@@ -281,4 +281,3 @@ function App() {
 }
 
 export default App;
-
