@@ -12,4 +12,21 @@ jobs:
         with:
           node-version: 22
       - run: npm install
-      - run: npm run build
+      - name: Build and capture diagnostics
+        run: |
+          set +e
+          npm run build > /tmp/build.log 2>&1
+          code=$?
+          cat /tmp/build.log
+          mkdir -p .github
+          cp /tmp/build.log .github/build-output.txt
+          echo "$code" > .github/build-exit-code.txt
+          exit $code
+      - name: Commit build diagnostics
+        if: failure()
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add .github/build-output.txt .github/build-exit-code.txt
+          git commit -m "Record build diagnostics"
+          git push
