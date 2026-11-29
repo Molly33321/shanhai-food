@@ -2,3 +2,91 @@
 
 /* Route atlas refinements */
 .timeline-route{min-width:210px;max-width:330px;display:flex;flex-direction:column;gap:6px;padding:0 18px;border-left:1px solid #d2c7b8}.timeline-route b{font:13px 'Noto Serif SC';color:#a45137}.timeline-route small{font:11px/1.7 'Noto Serif SC';color:#65594b;white-space:normal}.timeline-route em{font:10px 'DM Sans';font-style:normal;color:#9c8c79;white-space:normal}.leaflet-container{font-family:'Noto Serif SC',serif}.leaflet-popup-content-wrapper,.leaflet-popup-tip{background:#f3ecdf;color:#453a30}.leaflet-popup-content{font-size:12px;line-height:1.9}.map-shell:after{content:'SHAN HAI · MIGRATION ATLAS';position:absolute;right:18px;top:16px;z-index:400;font:9px 'DM Sans';letter-spacing:2px;color:#8d7c68;pointer-events:none}.map-note{border-left:3px solid #a65338}.map-toolbar select:focus,.filters select:focus,.searchbox:focus-within{outline:1px solid #a65338;outline-offset:2px}@media(max-width:620px){.timeline-route{min-width:190px;padding:0 12px}.map-shell:after{font-size:8px;right:10px;top:10px}.timeline-strip>span{min-width:75px}}
+
+/* SHAN HAI editorial redesign */
+:root{--paper:#f4eee3;--paper2:#e9dfd0;--ink:#29231e;--muted:#887968;--rust:#a65338;--moss:#667b62;--gold:#c39142;--rule:#d3c5b2}
+body,.app{background:var(--paper);color:var(--ink)}
+.topbar{background:rgba(244,238,227,.94);border-color:var(--rule);backdrop-filter:blur(16px)}
+.brand{letter-spacing:1px}.brand-mark{background:#a6533810;box-shadow:inset 0 0 0 4px #a6533808}
+.topbar nav button{font-family:'Noto Serif SC',serif;letter-spacing:1px}
+.hero{background:radial-gradient(ellipse at 73% 45%,#e7c9a8 0,#eadcc8 28%,transparent 62%),linear-gradient(115deg,#f4eee3,#e9dfd0)}
+.hero:before{font-size:min(58vw,740px);color:#98684c0b;right:0;top:-15%}
+.hero-copy{margin-top:clamp(78px,13vh,150px);max-width:560px}
+.hero h1{font-weight:650;letter-spacing:-6px;line-height:1.22;text-shadow:0 2px #fff4}
+.hero-copy p{font-size:16px;line-height:2.2;color:#6f6152}
+.cta{border-radius:2px;letter-spacing:2px;padding:16px 25px;box-shadow:0 12px 28px #75402b20}
+.hero-art{width:min(54vw,690px);height:min(54vw,690px);right:4%;top:51%}
+.hero-art .sun-disc{width:54%;height:54%;background:#b95e3f;opacity:.16}
+.hero-art .art-ring{border-color:#9b785c}
+.hero-dish{position:absolute;z-index:2;border-radius:50%;overflow:hidden;background:#f4eee3;padding:12px;box-shadow:0 24px 65px #60442d35,0 0 0 1px #bda78d;display:flex;flex-direction:column;align-items:center}
+.hero-dish img{width:100%;height:100%;object-fit:cover;border-radius:50%;filter:saturate(.88)}
+.hero-dish span{position:absolute;bottom:8%;font:10px 'Noto Serif SC';letter-spacing:1px;color:#f9f0e4;background:#382a20b8;padding:5px 10px;border-radius:20px}
+.hero-dish-main{width:64%;height:64%;left:19%;top:17%;padding:15px}
+.hero-dish-left{width:27%;height:27%;left:0;top:53%;padding:8px}
+.hero-dish-right{width:25%;height:25%;right:0;top:24%;padding:8px}
+.art-stamp{box-shadow:0 5px 18px #4b38251a}
+.hero-index{font:12px 'Noto Serif SC';letter-spacing:2px;color:#9b684e}
+.section-head{margin-bottom:36px}
+.section-head h2{font-weight:600;letter-spacing:-2px;color:#2c251f}
+.section-head h2 span{color:var(--rust)}
+.section-head p{color:#7f7161}
+.stat-block{border-color:#cdbca7;color:var(--rust)}
+.map-toolbar{gap:16px}.map-toolbar label{font-family:'Noto Serif SC';color:#645648}
+.map-toolbar select,.filters select{border-color:#cdbda9;background:#f8f3ea;border-radius:2px}
+.map-shell{height:min(66vh,650px);min-height:480px;border:1px solid #cfc0ab;background:#e7e0d3;box-shadow:0 18px 55px #5d49321a}
+.map{filter:sepia(.18) saturate(.72) contrast(.96)}
+.leaflet-container{background:#e7e0d3;font-family:'Noto Serif SC',serif}
+.leaflet-control-attribution{font-size:9px!important;background:#f4eee3d9!important;color:#786b5c!important}
+.leaflet-popup-content-wrapper,.leaflet-popup-tip{background:#f5eee2;color:#3d3026;border-radius:2px;box-shadow:0 8px 30px #3b2b1e26}
+.leaflet-popup-content{font:12px/1.8 'Noto Serif SC',serif;margin:13px 16px}
+.map-popup b{display:block;font-size:15px;color:#a65338}.map-popup span,.map-popup small{display:block;color:#776756;margin-top:4px}
+.map-note{left:24px;bottom:24px;width:275px;padding:24px;background:#f4eee3f2;border:1px solid #d3c3ad;box-shadow:0 14px 40px #392b1d20}
+.map-note span{letter-spacing:2px}.map-note b{font-size:23px;color:#382d24}.map-note p{font-size:12px;line-height:2;color:#786a5a}
+.map-compass{position:absolute;right:24px;top:22px;z-index:400;width:42px;height:52px;border:1px solid #a98d70;background:#f4eee3c9;color:#8f6048;text-align:center;font:10px 'DM Sans';padding-top:6px;pointer-events:none}
+.map-compass span{font-size:22px}
+.food-pin-wrap{background:transparent;border:0}
+.food-pin{width:104px;display:flex;flex-direction:column;align-items:center;gap:3px;filter:drop-shadow(0 4px 5px #39291f35);transform:translateY(0);transition:transform .2s}
+.food-pin:hover{transform:translateY(-5px) scale(1.04)}
+.food-pin-photo{width:66px;height:58px;border-radius:50% 50% 45% 45%;padding:4px;background:#f5eee2;border:2px solid var(--pin-color);box-shadow:0 0 0 3px #f5eee2b8;overflow:hidden}
+.food-pin-photo img{width:100%;height:100%;object-fit:cover;border-radius:50%}
+.food-pin>span{max-width:100px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;background:#f5eee2;color:#514235;border:1px solid #d8c8b3;padding:3px 8px;font:10px 'Noto Serif SC';letter-spacing:.5px}
+.map-legend .region-dot{background:#71816b;box-shadow:0 0 0 4px #71816b22}
+.timeline-strip{padding:18px 0;border-color:#d1c2af}
+.timeline-strip>span{font-size:12px;min-width:100px}
+.timeline-route{min-width:170px;max-width:250px;border-left:1px solid #d1c2af;padding:0 18px;display:flex;flex-direction:column;gap:5px}
+.timeline-route b{font:13px 'Noto Serif SC';color:#a65338}.timeline-route small{font:11px/1.6 'Noto Serif SC';color:#675a4c}.timeline-route em{font:10px 'DM Sans';font-style:normal;color:#9b8b79}
+.map-footnote{display:flex;justify-content:space-between;padding:13px 2px;color:#9a8976;font:10px 'Noto Serif SC';letter-spacing:1px}
+.network-visual{background:radial-gradient(circle at 50% 48%,#e8d7c0 0,#eee5d8 56%,#f4eee3 78%);border:1px solid #dfd2c1}
+.network-core{box-shadow:0 0 0 12px #a653381c,0 10px 25px #65442c25}
+.node{box-shadow:0 5px 16px #55402b1c;border-color:#c4a98b;font-weight:600}
+.node:nth-of-type(3n){border-color:#71816b;color:#53664e}
+.rank-panel{padding:26px 0}.rank-panel h3{font-weight:600;color:#3b3027}
+.lab-layout{gap:22px}
+.ingredient-picker,.lab-results{background:#f8f3ea;border-color:#d9cbbb;box-shadow:0 10px 35px #5a442b0b}
+.ingredient-picker{position:relative;overflow:hidden}
+.ingredient-picker:before,.lab-results:before{content:'';display:block;position:absolute;left:0;top:0;width:3px;height:100%;background:linear-gradient(#a65338,#c39142,#667b62)}
+.ingredient-cloud{gap:10px}
+.ingredient-cloud button{background:#f4eee3;border-color:#d6c7b4;padding:9px 13px;transition:all .25s cubic-bezier(.2,.8,.2,1)}
+.ingredient-cloud button:hover{transform:translateY(-2px);box-shadow:0 6px 15px #513c2818}
+.ingredient-cloud button.chosen{background:#a65338;border-color:#a65338;box-shadow:0 5px 14px #a6533833}
+.lab-results{position:relative}
+.result-list{gap:11px}
+.result-card{background:#f4eee3;border-color:#e0d4c5;padding:10px;min-height:82px;transition:transform .2s,box-shadow .2s}
+.result-card:hover{transform:translateX(4px);box-shadow:0 7px 20px #46332212}
+.result-card img{width:76px;height:62px;object-fit:cover;border-radius:2px;background:#e5d7c5}
+.result-card span{padding:0 4px}
+.empty-state{color:#a65338}
+.filters{gap:14px}.searchbox{background:#f8f3ea;border-color:#d4c5b3}
+.dish-grid{gap:34px 22px}
+.dish-card{transition:transform .25s}.dish-card:hover{transform:translateY(-4px)}
+.dish-image{height:clamp(175px,19vw,255px);background:#e4d8c8;box-shadow:0 8px 20px #513a2610}
+.dish-image img{transition:transform .7s cubic-bezier(.2,.8,.2,1)}
+.dish-image>span{background:#f4eee3ed;border:1px solid #dfd0bd;letter-spacing:1px}
+.dish-info{padding:15px 3px}
+.dish-info h3{font-size:18px;font-weight:600}
+.dish-info p{color:#81715f}
+.dish-modal{background:#f4eee3;border:1px solid #d6c5af}
+.modal-content h2{font-weight:600;color:#332a22}
+footer{background:#302820;padding-top:48px;padding-bottom:48px}
+@media(max-width:900px){.hero-art{right:-3%;width:58vw;height:58vw;opacity:.9}.hero-copy{max-width:48%}.map-note{width:240px}.dish-grid{gap:25px 16px}}
+@media(max-width:620px){.hero-art{width:85vw;height:85vw;right:-25%;top:62%;opacity:.58}.hero-copy{max-width:100%;margin-top:10vh}.hero h1{font-size:55px;letter-spacing:-3px}.hero-dish-main{width:64%;height:64%}.hero-dish-left,.hero-dish-right{display:none}.map-shell{height:68vh;min-height:520px}.map-note{left:10px;bottom:10px;width:min(230px,68vw);padding:15px}.map-note b{font-size:18px;margin:8px 0}.map-note p{font-size:10px}.food-pin{transform:scale(.84);transform-origin:bottom center}.map-compass{right:10px;top:10px}.map-footnote{font-size:9px}.lab-layout{grid-template-columns:1fr}.ingredient-picker,.lab-results{padding:20px;min-height:0}.dish-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:22px 12px}.dish-image{height:42vw}.dish-info h3{font-size:15px}.filters{flex-wrap:wrap}.searchbox{flex-basis:100%}.section-head h2{font-size:32px}.timeline-route{min-width:160px;padding:0 12px}}
