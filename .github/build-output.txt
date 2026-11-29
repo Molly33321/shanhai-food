@@ -2,4 +2,6 @@
 > shanhai-food-atlas@1.0.0 build
 > tsc -b && vite build
 
-src/App.tsx(11,1165): error TS1005: ',' expected.
+src/App.tsx(59,65): error TS1351: An identifier or keyword cannot immediately follow a numeric literal.
+src/App.tsx(59,67): error TS1005: ',' expected.
+src/App.tsx(59,73): error TS1005: ':' expected.
