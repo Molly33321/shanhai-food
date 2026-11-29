@@ -92,3 +92,99 @@ footer{background:#302820;padding-top:48px;padding-bottom:48px}
 @media(max-width:620px){.hero-art{width:85vw;height:85vw;right:-25%;top:62%;opacity:.58}.hero-copy{max-width:100%;margin-top:10vh}.hero h1{font-size:55px;letter-spacing:-3px}.hero-dish-main{width:64%;height:64%}.hero-dish-left,.hero-dish-right{display:none}.map-shell{height:68vh;min-height:520px}.map-note{left:10px;bottom:10px;width:min(230px,68vw);padding:15px}.map-note b{font-size:18px;margin:8px 0}.map-note p{font-size:10px}.food-pin{transform:scale(.84);transform-origin:bottom center}.map-compass{right:10px;top:10px}.map-footnote{font-size:9px}.lab-layout{grid-template-columns:1fr}.ingredient-picker,.lab-results{padding:20px;min-height:0}.dish-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:22px 12px}.dish-image{height:42vw}.dish-info h3{font-size:15px}.filters{flex-wrap:wrap}.searchbox{flex-basis:100%}.section-head h2{font-size:32px}.timeline-route{min-width:160px;padding:0 12px}}
 
 .network-links{position:absolute;inset:0;width:100%;height:100%;z-index:1;overflow:visible;pointer-events:none}.network-orbit,.network-core,.node{z-index:2}.network-core{z-index:3}.node{z-index:4}.food-pin-photo{width:54px;height:48px}.food-pin{width:82px}.food-pin>span{max-width:82px;font-size:9px;padding:2px 6px}.map-toolbar .map-legend{margin-left:8px}.timeline-route{min-width:170px;max-width:260px;display:flex;flex-direction:column;gap:5px;padding:0 16px;border-left:1px solid #d1c2af}.timeline-route b{font:13px 'Noto Serif SC';color:#a65338}.timeline-route small{font:11px/1.6 'Noto Serif SC';color:#675a4c;white-space:normal}.timeline-route em{font:10px 'DM Sans';font-style:normal;color:#9b8b79}@media(max-width:620px){.food-pin-photo{width:46px;height:42px}.food-pin{width:70px}.food-pin>span{max-width:70px;font-size:8px}.network-links{opacity:.8}}
+
+
+/* Final art direction: printed food journal, not generic dashboard */
+:root{--paper:#f5efe4;--ink:#28221c;--rust:#a64f35;--moss:#66775b;--gold:#c4934c;--line:#d7c8b5}
+html{scroll-behavior:smooth}
+body{background-color:var(--paper);background-image:radial-gradient(#8c72501a .55px,transparent .55px);background-size:5px 5px}
+.app{background:transparent}
+.topbar{height:86px;padding-inline:clamp(22px,5.5vw,96px);border-bottom:1px solid #cdbda9;box-shadow:0 4px 24px #4d38200a}
+.brand{gap:13px;font-size:19px}.brand-mark{width:43px;height:43px;border:1px solid var(--rust);font-size:22px;position:relative}
+.brand-mark:after{content:'';position:absolute;inset:4px;border:1px solid #a6533850;border-radius:50%}
+.topbar nav{gap:clamp(18px,2.8vw,44px)}
+.topbar nav button{font-size:14px;letter-spacing:1.5px;transition:color .28s ease}
+.topbar nav button i{font-size:9px;letter-spacing:1px}
+.topbar nav button:after{transition:transform .35s cubic-bezier(.2,.8,.2,1);transform:scaleX(0);transform-origin:left}
+.topbar nav button.active:after{transform:scaleX(1)}
+.topbar nav button:hover{color:var(--rust)}
+.top-right{letter-spacing:2px}
+.hero{min-height:calc(100svh - 86px);padding-inline:clamp(28px,8vw,150px)}
+.hero:after{content:'';position:absolute;left:0;right:0;bottom:0;height:1px;background:linear-gradient(90deg,transparent,#b99b7b 20%,#b99b7b 80%,transparent);opacity:.55}
+.hero-meta{font-size:10px;letter-spacing:2.5px}
+.hero-copy{max-width:590px}
+.hero h1{font-size:clamp(64px,7.8vw,112px);line-height:1.2;letter-spacing:-7px;margin-top:32px}
+.hero h1 em{display:inline-block;text-shadow:2px 2px 0 #a6533815}
+.hero-copy p{font-size:16px;letter-spacing:2px}
+.cta{position:relative;overflow:hidden;min-width:218px;justify-content:space-between}
+.cta:before{content:'';position:absolute;inset:0;background:#fff2;transform:translateX(-110%);transition:transform .5s}
+.cta:hover:before{transform:translateX(0)}
+.hero-art{right:2.5%;width:min(57vw,760px);height:min(57vw,760px)}
+.hero-art .ring1{border-width:1px;opacity:.55}
+.hero-art .ring2{border-width:1px;border-style:dotted;opacity:.42}
+.hero-dish{border:1px solid #b89b7a}
+.hero-dish-main{box-shadow:0 28px 80px #4e382b38,0 0 0 8px #f4eee380,0 0 0 9px #b89b7a}
+.hero-dish-left,.hero-dish-right{box-shadow:0 16px 40px #4e382b30,0 0 0 5px #f4eee3,0 0 0 6px #b89b7a}
+.art-stamp{font-size:20px;line-height:1.55;letter-spacing:2px}
+.hero-bottom{font-size:9px;letter-spacing:2.5px}
+.page-section{position:relative;isolation:isolate;padding:82px clamp(24px,8vw,145px) 112px}
+.page-section:before{content:'';position:absolute;z-index:-1;inset:0;pointer-events:none;opacity:.24;background:radial-gradient(ellipse at 92% 5%,#c89a6b20,transparent 32%),radial-gradient(ellipse at 5% 75%,#7d8b6820,transparent 28%)}
+.section-head{align-items:flex-end;margin-bottom:48px;position:relative}
+.section-head:after{content:'山海食集  /  FIELD JOURNAL';position:absolute;right:0;top:-24px;color:#a9957e;font:9px 'DM Sans';letter-spacing:2.5px}
+.section-head h2{font-size:clamp(38px,4.5vw,66px);line-height:1.3;letter-spacing:-2.5px;margin:22px 0 15px}
+.section-head p{max-width:590px;font-size:14px;letter-spacing:.5px}
+.stat-block{min-width:130px;border-right:0;border-left:1px solid #cdbca7;padding:0 0 5px 24px}
+.stat-block strong{font-size:62px}
+.map-toolbar{padding:12px 0 16px;border-top:1px solid #d6c7b4;border-bottom:1px solid #d6c7b4;margin-bottom:0}
+.map-toolbar label{font-size:13px;letter-spacing:1px}
+.map-toolbar select{min-width:150px}
+.map-shell{border:8px solid #f4eee3;outline:1px solid #cbb89f;box-shadow:0 18px 55px #4b38231c}
+.map-shell:before{content:'';position:absolute;inset:8px;z-index:390;border:1px solid #a9907040;pointer-events:none}
+.map-shell:after{top:22px;right:25px;padding:8px 11px;background:#f4eee3df;border:1px solid #d5c5b0}
+.map-note{border-left:0;border-top:3px solid var(--rust);outline:1px solid #d3c3ad}
+.map-note span{font-size:9px}
+.map-note b{font-size:25px;letter-spacing:2px}
+.food-pin{filter:drop-shadow(0 5px 7px #39291f42)}
+.food-pin-photo{width:60px;height:56px;border-radius:50%;padding:3px;border-width:2px;box-shadow:0 0 0 4px #f5eee2,0 0 0 5px #b9a184}
+.food-pin>span{border:0;border-bottom:1px solid var(--pin-color);background:#f5eee2f2;font-size:10px;letter-spacing:1px;padding:3px 7px;box-shadow:0 3px 9px #39291f12}
+.leaflet-overlay-pane path{filter:drop-shadow(0 1px 1px #fff8)}
+.timeline-strip{margin-top:24px;border-top:1px solid #cbb89f;border-bottom:1px solid #cbb89f}
+.timeline-strip>span{font-size:13px;letter-spacing:1px}
+.timeline-route{min-width:190px;padding:3px 20px}
+.network-layout{gap:clamp(30px,5vw,80px)}
+.network-visual{border:8px solid #f5efe4;outline:1px solid #d5c4ae;box-shadow:inset 0 0 80px #9a76521a,0 15px 40px #4b38230b}
+.network-orbit{border-color:#b9a184}
+.network-core{width:108px;height:108px;background:radial-gradient(circle at 35% 30%,#b96c4b,var(--rust));font-size:26px;box-shadow:0 0 0 10px #a6533815,0 0 0 11px #c7a88a,0 14px 35px #4a30242b}
+.node{font-size:12px;border-width:1px;background:#f8f0e4eF;box-shadow:0 5px 17px #4d39241e}
+.rank-panel{border-top:1px solid #cdbda9;border-bottom:1px solid #cdbda9;padding:25px 0}
+.rank-panel h3{font-size:28px;letter-spacing:1px}
+.rank-row{padding:12px 0}
+.lab-layout{gap:30px}
+.ingredient-picker,.lab-results{border:0;border-top:2px solid var(--rust);background:#f8f3e9;box-shadow:0 12px 36px #4c38200d;padding:30px}
+.ingredient-picker:before,.lab-results:before{display:none}
+.ingredient-cloud button{border-radius:2px;padding:9px 13px}
+.ingredient-cloud button.chosen{background:var(--moss);border-color:var(--moss)}
+.result-card{border:0;border-bottom:1px solid #ddd0be;background:transparent;padding:12px 4px}
+.result-card:hover{background:#efe5d6;transform:translateX(5px)}
+.filters{padding:14px 0;border-top:1px solid #d6c7b4;border-bottom:1px solid #d6c7b4}
+.searchbox,.filters select{background:#faf6ee;border-color:#d5c6b3;border-radius:0}
+.dish-grid{counter-reset:dish;gap:42px 25px}
+.dish-card{counter-increment:dish;position:relative}
+.dish-image{height:clamp(190px,20vw,280px);border:6px solid #f8f2e8;outline:1px solid #d7c7b2;box-shadow:0 10px 30px #4b38231a}
+.dish-image:after{content:'';position:absolute;inset:0;background:linear-gradient(180deg,transparent 62%,#21180d55);opacity:.55;pointer-events:none}
+.dish-image>span{z-index:2;top:14px;left:14px}
+.dish-image>i{z-index:2;border-radius:50%;right:14px;bottom:14px}
+.dish-info{position:relative;padding:16px 4px 8px 42px}
+.dish-info:before{content:counter(dish,decimal-leading-zero);position:absolute;left:2px;top:17px;color:#b59b7d;font:10px 'DM Sans';letter-spacing:1px}
+.dish-info h3{font-size:19px;letter-spacing:1px}
+.dish-info p{font-size:11px;letter-spacing:1px}
+.dish-info small{font-size:11px}
+.dish-card:hover .dish-image{outline-color:#a65338}
+.dish-modal{border:8px solid #f4eee3;outline:1px solid #cdb99f}
+.modal-photo{filter:saturate(.85)}
+footer{position:relative;overflow:hidden;border-top:1px solid #7f674e}
+footer:before{content:'食';position:absolute;right:8%;top:-90px;font:300px 'Noto Serif SC';color:#f4eee308;pointer-events:none}
+footer>div,footer>p{position:relative}
+@media(max-width:900px){.page-section{padding:62px 5vw 86px}.section-head:after{display:none}.hero-art{right:-2%;opacity:.85}.hero-copy{max-width:52%}.dish-image{height:25vw}}
+@media(max-width:620px){.topbar{height:auto}.hero{min-height:calc(100svh - 111px)}.hero h1{font-size:56px;letter-spacing:-3px}.hero-art{right:-30%;top:59%;opacity:.5}.page-section{padding:48px 5vw 70px}.section-head{margin-bottom:30px}.section-head h2{font-size:32px}.stat-block{min-width:82px;padding-left:12px}.stat-block strong{font-size:38px}.map-shell{border-width:5px;min-height:520px}.map-shell:before{inset:5px}.food-pin-photo{width:46px;height:44px}.food-pin>span{font-size:8px;max-width:74px}.dish-image{height:43vw}.dish-info{padding-left:32px}.dish-info h3{font-size:15px}.dish-info:before{font-size:9px}.network-visual{height:390px}.ingredient-picker,.lab-results{padding:20px}}
+@media(prefers-reduced-motion:reduce){*,*:before,*:after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
