@@ -96,7 +96,7 @@ function IngredientArt({ name, variant = 0 }: { name: string; variant?: number }
     <path d="M20 82h82" stroke="#8b7056" strokeWidth="2" strokeLinecap="round" opacity=".4"/>
   </svg>;
 }
-function IngredientTile({ name, count, selected, disabled, variant, onClick, onDragStart }: { name: string; count: number; selected: boolean; disabled?: boolean; variant: number; onClick: () => void; onDragStart: (event: React.DragEvent) => void }) {
+function IngredientTile({ name, count, selected, disabled, variant, onClick, onDragStart }: { key?: React.Key; name: string; count: number; selected: boolean; disabled?: boolean; variant: number; onClick: () => void; onDragStart: (event: React.DragEvent) => void }) {
   return <button type="button" draggable={!disabled} onDragStart={onDragStart} onClick={onClick} aria-pressed={selected} disabled={disabled} className={'ingredient-tile' + (selected ? ' is-selected' : '') + (disabled ? ' is-disabled' : '')}>
     <span className="ingredient-cutout"><IngredientArt name={name} variant={variant}/><i className="paper-shadow"/></span>
     <b>{name}</b><small>{count} 道菜</small>
