@@ -83,13 +83,25 @@ function IngredientArt({ name, variant = 0 }: { name: string; variant?: number }
   const green = ['#5f6b47', '#879264', '#b8c394'][variant % 3];
   const red = ['#a8502f', '#c7794e', '#e0a26d'][variant % 3];
   const gold = ['#c8963e', '#e2bd68', '#ad772a'][variant % 3];
+  const isMushroom = /菇|菌|蘑|木耳/.test(name);
+  const isFish = /鱼|虾|蟹|鲍|海参|鱼翅|贝|蚝/.test(name);
+  const isMeat = /肉|鸡|鸭|鹅|羊|牛|肘|蹄|肝|肠|肚|腰|火腿|猪油|牛油/.test(name);
+  const isEgg = /蛋|卵/.test(name);
+  const isTofu = /豆腐|豆干/.test(name);
+  const isSauce = /酱|油|酒|醋|蜜|奶|汤/.test(name);
   const isLeaf = /菜|葱|草|叶|茶|菇|香菇|芹|蒜/.test(name);
   const isFruit = /椒|柿|枣|梅|山楂|柑|橘|瓜|桃/.test(name);
   const isGrain = /米|面|豆|莲|薯|芋|笋/.test(name);
   const fill = isLeaf ? green : isFruit ? red : isGrain ? gold : '#b86d55';
   return <svg className="ingredient-art" viewBox="0 0 120 100" role="img" aria-label={name}>
     <path d="M16 80C24 63 21 39 38 22c13-13 34-11 43 4 20-4 29 11 23 29 3 14-8 27-24 26H37c-9 0-16 0-21-1Z" fill="#fffaf0" opacity=".62"/>
-    {isLeaf ? <g><path d="M20 69C34 48 54 31 95 22 88 53 62 78 26 78Z" fill={fill}/><path d="M28 72C48 56 65 43 89 28" fill="none" stroke="#f5ebd5" strokeWidth="3"/><path d="M47 58 43 42M64 47l1-17M58 51l18 2" stroke="#f5ebd5" strokeWidth="2"/></g>
+    {isMushroom ? <g><path d="M19 57c3-21 20-36 42-36s39 15 42 36c-20 11-64 11-84 0Z" fill={red}/><path d="M50 56h22l8 30H42Z" fill="#efe0bd"/><path d="M23 57c18 7 56 7 76 0M38 42c8-5 22-8 31-5" fill="none" stroke="#fff1d8" strokeWidth="3"/><circle cx="42" cy="48" r="3" fill="#f8e3b8"/><circle cx="72" cy="45" r="3" fill="#f8e3b8"/></g>
+    : isFish ? <g><path d="M20 50 8 31l3 38Z" fill={gold}/><path d="M19 50c17-23 50-29 78 0-28 29-61 23-78 0Z" fill={green}/><path d="M49 34 61 21l8 16M48 66l15 13 9-17" fill={red}/><circle cx="81" cy="47" r="4" fill="#332b20"/><path d="M30 50c14-9 30-12 43-9" fill="none" stroke="#e8d4ac" strokeWidth="3"/></g>
+    : isMeat ? <g><path d="M26 62c-8-10-1-25 13-28 5-14 25-19 35-8 17-5 31 9 24 24 8 14-3 29-20 27-14 12-33 6-37-4-8 2-14-3-15-11Z" fill={red}/><path d="M35 56c8-9 16-10 25-3s16 5 24-4" fill="none" stroke="#f5d7bd" strokeWidth="6" strokeLinecap="round"/><path d="M45 39c7-4 12-3 16 1M69 65c5 2 9 1 13-2" fill="none" stroke="#f6dfbd" strokeWidth="3" strokeLinecap="round"/><circle cx="39" cy="66" r="4" fill="#f5e8cf"/></g>
+    : isEgg ? <g><path d="M60 19c-17 0-32 24-32 43s14 27 32 27 32-8 32-27S77 19 60 19Z" fill="#fff8e9" stroke="#cfc1a9" strokeWidth="2"/><path d="M60 43c-10 0-18 7-18 17s8 16 18 16 18-6 18-16-8-17-18-17Z" fill={gold}/><circle cx="56" cy="55" r="4" fill="#f4d27f"/></g>
+    : isTofu ? <g><path d="m26 42 31-19 39 16-31 20Z" fill="#fff5dc"/><path d="m26 42 39 17v32L26 74Z" fill="#eadcbc"/><path d="m65 59 31-20v32L65 91Z" fill="#f5e8c9"/><path d="m35 46 28 12M72 58l17-11" stroke="#d3c3a2" strokeWidth="2"/></g>
+    : isSauce ? <g><path d="M44 27h31l-3 12 8 8v35c0 8-8 13-21 13s-21-5-21-13V47l8-8Z" fill={gold}/><path d="M44 28h31v9H44Z" fill={red}/><path d="M42 54c10 5 25 5 38 0M45 68c8 4 21 5 32 1" fill="none" stroke="#f7e7bf" strokeWidth="3"/><path d="M53 22h13v5H53Z" fill="#745039"/></g>
+    : isLeaf ? <g><path d="M20 69C34 48 54 31 95 22 88 53 62 78 26 78Z" fill={fill}/><path d="M28 72C48 56 65 43 89 28" fill="none" stroke="#f5ebd5" strokeWidth="3"/><path d="M47 58 43 42M64 47l1-17M58 51l18 2" stroke="#f5ebd5" strokeWidth="2"/></g>
     : isFruit ? <g><path d="M38 35c2-11 15-17 23-8 8-9 23-4 23 9 11 3 16 15 10 26-8 15-25 24-35 24S31 69 28 57c-3-10 1-19 10-22Z" fill={fill}/><path d="M58 29c5-12 13-14 22-13-4 8-11 12-22 13Z" fill={green}/><path d="M50 43c6 5 8 14 4 22" stroke="#f5d39b" strokeWidth="3" opacity=".7"/></g>
     : isGrain ? <g><path d="M27 65c15-27 42-40 72-37-4 29-31 51-67 51Z" fill={fill}/><path d="M38 70c18-14 33-24 55-34" stroke="#fff0c9" strokeWidth="3"/><circle cx="47" cy="59" r="4" fill="#fff0c9"/><circle cx="60" cy="51" r="4" fill="#fff0c9"/><circle cx="74" cy="44" r="4" fill="#fff0c9"/></g>
     : <g><path d="M24 42c0-15 15-22 36-22s36 7 36 22v24c0 17-16 24-36 24S24 83 24 66Z" fill={fill}/><path d="M26 43c0-9 16-15 34-15s34 6 34 15-16 14-34 14-34-5-34-14Z" fill="#e6a17d"/><path d="M39 44c9-5 21-7 39-3" stroke="#f8d9bc" strokeWidth="4" opacity=".8"/></g>}
@@ -209,7 +221,7 @@ function App() {
               </article>)}
             </div>
             <div className="map-shell"><MapContainer center={[32, 106]} zoom={3} minZoom={2} maxZoom={8} scrollWheelZoom className="map">
-              <TileLayer attribution='&copy; OpenStreetMap &copy; CARTO' url="https://{s}.basemaps.cartocdn.com/light_nolabels/{z}/{x}/{y}{r}.png"/>
+              <TileLayer attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a>' url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"/>
               {visibleRoutes.map((route, index) => { const found = coordinateFor(route['地点']); if (!found) return null; const same = visibleRoutes.filter((item) => { const other = coordinateFor(item['地点']); return other?.center[0] === found.center[0] && other?.center[1] === found.center[1]; }); const position = same.findIndex((item) => item === route); const angle = (position / Math.max(same.length, 1)) * Math.PI * 2 - Math.PI / 2; const spread = same.length > 1 ? Math.min(58, 18 + same.length * 6) : 0; const dish = dishes.find((item) => item['菜名'] === route['菜名']); const color = colors[routeNames.indexOf(route['菜名']) % colors.length]; return found.region || route['节点类型'] === 'region' ? <React.Fragment key={'circle-' + index}><Circle center={found.center} radius={route['地点'].includes('美国') ? 1400000 : route['地点'].includes('澳大利亚') ? 1300000 : 190000} pathOptions={{ color, weight: 1.4, opacity: .68, fillColor: color, fillOpacity: .12, dashArray: '4 7' }}/><Marker position={found.center} icon={makeMapIcon(route, Math.cos(angle) * spread, Math.sin(angle) * spread, color)}><Popup><b>{route['菜名']}</b><br/>{route['时间']} · {route['地点']}<br/>原始记录：区域节点</Popup></Marker></React.Fragment> : <Marker key={'point-' + index} position={found.center} icon={makeMapIcon(route, Math.cos(angle) * spread, Math.sin(angle) * spread, color)}><Popup><b>{route['菜名']}</b><br/>{route['时间']} · {route['地点']}<br/><span>原始地点记录 · 城市定位</span></Popup></Marker>; })}
             </MapContainer><div className="map-note"><span>FIELD NOTES / 01</span><b>地点依记录而落</b><p>照片标记锚定原始城市坐标；区域记录以范围圆呈现。地图只绘制数据中已有的45条记录。</p><small>点击标记查看菜名、时间与地点</small></div></div>
           </div>
