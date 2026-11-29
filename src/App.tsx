@@ -1,7 +1,7 @@
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import { ArrowDown, ArrowUpRight, BookOpen, Compass, Flame, MapPin, Network, Search, SlidersHorizontal, Sparkles, Utensils, X } from 'lucide-react';
-import { Circle, MapContainer, Marker, Popup, TileLayer } from 'react-leaflet';
+import { Circle, MapContainer, Marker, Popup, TileLayer, useMap } from 'react-leaflet';
 import L from 'leaflet';
 import dishesData from './data/dishes.json';
 import routesData from './data/routes.json';
@@ -23,7 +23,7 @@ const locations: Record<string, [number, number]> = {
   成都: [30.5728, 104.0668], 香港: [22.3193, 114.1694], 台湾: [23.7, 121], 美国: [39.8, -98.6],
   北京: [39.9042, 116.4074], 济宁: [35.4146, 116.5871], 滕州: [35.077, 117.15], 吐鲁番: [42.95, 89.18],
   长崎: [32.7503, 129.8777], 杭州: [30.2741, 120.1551], 苏州: [31.2989, 120.5853], 南京: [32.0603, 118.7969],
-  广州: [23.1291, 113.2644], 福州: [26.0745, 119.2965], 长沙: [28.2282, 112.9388], 武汉: [30.5928, 114.3055],
+  广州: [23.1291, 113.2644], 福州: [26.0745, 119.2965], 长沙: [28.2282, 112.9388], 武汉: [30.5928, 114.3055], 黄冈: [30.4537, 114.8724],
   西安: [34.3416, 108.9398], 重庆: [29.563, 106.5516], 上海: [31.2304, 121.4737], 天津: [39.0842, 117.201],
   扬州: [32.3942, 119.4129], 泉州: [24.8741, 118.6757], 沈阳: [41.8057, 123.4315], 哈尔滨: [45.8038, 126.535],
   澳门: [22.1987, 113.5439], 厦门: [24.4798, 118.0894], 台南: [22.9999, 120.2269], 台州: [28.6564, 121.4208],
@@ -45,10 +45,25 @@ const cityKeys = Object.keys(locations).sort((a, b) => b.length - a.length);
 const regionKeys = Object.keys(regions).sort((a, b) => b.length - a.length);
 function coordinateFor(place: string) {
   const normalized = (place || '').replace(/自治区|特别行政区|省|市|地区|自治州/g, '');
+  if (normalized.startsWith('湖南') && normalized.includes('洛阳')) return { center: regions['湖南'], region: true };
   const city = cityKeys.find((key) => normalized.includes(key));
   if (city) return { center: locations[city], region: false };
   const region = regionKeys.find((key) => normalized.includes(key));
   return region ? { center: regions[region], region: true } : null;
+}
+function MapFocus({ routes, all }: { routes: Route[]; all: boolean }) {
+  const map = useMap();
+  useEffect(() => {
+    if (all) {
+      map.setView([32, 106], 3, { animate: true });
+      return;
+    }
+    const points = routes.map((route) => coordinateFor(route['地点'])?.center).filter(Boolean) as [number, number][];
+    if (!points.length) return;
+    if (points.length === 1) map.setView(points[0], 5, { animate: true });
+    else map.fitBounds(L.latLngBounds(points).pad(.35), { maxZoom: 5, animate: true });
+  }, [map, routes, all]);
+  return null;
 }
 function periodOrder(value: string) {
   const match = value.match(/\d{3,4}/);
@@ -154,7 +169,7 @@ function App() {
     }).filter((node) => node.name !== networkMain && node.shared > 0).sort((a, b) => b.shared - a.shared || b.count - a.count).slice(0, 8);
   }, [networkMain, ingredientNodes]);
   const routeNames = useMemo(() => Array.from(new Set(routes.map((route) => route['菜名'] as string))), []);
-  const visibleRoutes = routes.filter((route) => routeDish === '全部' || route['菜名'] === routeDish);
+  const visibleRoutes = useMemo(() => routes.filter((route) => routeDish === '全部' || route['菜名'] === routeDish), [routeDish]);
   const routeGroups = useMemo(() => routeNames.map((name) => ({
     name,
     dish: dishes.find((dish) => dish['菜名'] === name),
@@ -222,6 +237,7 @@ function App() {
             </div>
             <div className="map-shell"><MapContainer center={[32, 106]} zoom={3} minZoom={2} maxZoom={8} scrollWheelZoom className="map">
               <TileLayer attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a>' url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"/>
+              <MapFocus routes={visibleRoutes} all={routeDish === '全部'}/>
               {visibleRoutes.map((route, index) => { const found = coordinateFor(route['地点']); if (!found) return null; const same = visibleRoutes.filter((item) => { const other = coordinateFor(item['地点']); return other?.center[0] === found.center[0] && other?.center[1] === found.center[1]; }); const position = same.findIndex((item) => item === route); const angle = (position / Math.max(same.length, 1)) * Math.PI * 2 - Math.PI / 2; const spread = same.length > 1 ? Math.min(60, 24 + same.length * 7) : 0; const dish = dishes.find((item) => item['菜名'] === route['菜名']); const color = colors[routeNames.indexOf(route['菜名']) % colors.length]; return found.region || route['节点类型'] === 'region' ? <React.Fragment key={'circle-' + index}><Circle center={found.center} radius={route['地点'].includes('美国') ? 1400000 : route['地点'].includes('澳大利亚') ? 1300000 : 190000} pathOptions={{ color, weight: 1.4, opacity: .68, fillColor: color, fillOpacity: .12, dashArray: '4 7' }}/><Marker position={found.center} icon={makeMapIcon(route, Math.cos(angle) * spread, Math.sin(angle) * spread, color)}><Popup><b>{route['菜名']}</b><br/>{route['时间']} · {route['地点']}<br/>原始记录：区域节点</Popup></Marker></React.Fragment> : <Marker key={'point-' + index} position={found.center} icon={makeMapIcon(route, Math.cos(angle) * spread, Math.sin(angle) * spread, color)}><Popup><b>{route['菜名']}</b><br/>{route['时间']} · {route['地点']}<br/><span>原始地点记录 · 城市定位</span></Popup></Marker>; })}
             </MapContainer><div className="map-note"><span>FIELD NOTES / 01</span><b>地点依记录而落</b><p>照片标记锚定原始城市坐标；区域记录以范围圆呈现。地图只绘制数据中已有的45条记录。</p><small>点击标记查看菜名、时间与地点</small></div></div>
           </div>
