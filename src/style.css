@@ -267,7 +267,7 @@ footer>div:last-child { color:#948673; font:8px 'DM Sans',sans-serif; letter-spa
   .top-right>span { display:none; }.hero { padding-left:6vw; }.hero-copy { width:49%; }.hero-art { right:1.5vw; width:53%; }
   .page-section { padding-right:5vw; padding-left:5vw; }.lab-layout { grid-template-columns:minmax(0,1fr) minmax(330px,.9fr); gap:14px; }
   .ingredient-grid { grid-template-columns:repeat(3,minmax(0,1fr)); }.dish-grid { grid-template-columns:repeat(3,minmax(0,1fr)); }
-  .map-layout { grid-template-columns:minmax(235px,.78fr) minmax(0,1.4fr); }.route-pin { width:120px; }.route-pin span { font-size:8px; }
+  .map-layout { grid-template-columns:minmax(235px,.78fr) minmax(0,1.4fr); }
 }
 @media (max-width:760px) {
   .topbar { height:auto; min-height:66px; padding:9px 15px 0; display:grid; grid-template-columns:1fr auto; gap:0 8px; }
@@ -286,7 +286,7 @@ footer>div:last-child { color:#948673; font:8px 'DM Sans',sans-serif; letter-spa
   .map-toolbar,.filters,.network-controls { flex-wrap:wrap; gap:8px; padding:9px 0; }.map-toolbar>span { order:3; }.map-legend { width:100%; margin:0; }
   .map-layout { grid-template-columns:1fr; }.map-shell { grid-row:1; min-height:370px; height:52vh; }.route-ledger { grid-row:2; max-height:440px; }
   .map-note { right:8px; bottom:8px; width:155px; padding:9px 10px; }.map-note>b { font-size:11px; }.map-note p { font-size:8px; }.map-note small { font-size:7px; }
-  .route-pin { width:92px; height:32px; gap:4px; padding:3px; }.route-pin img { width:24px; height:24px; }.route-pin span { max-width:56px; font-size:7px; }
+  .route-pin { width:40px; height:40px; padding:3px; }.route-pin img { width:32px; height:32px; }
   .companions-layout { grid-template-columns:1fr; }.companion-map { padding:14px 10px; }.companion-row { grid-template-columns:19px 37px minmax(72px,1fr) minmax(62px,auto) 55px; gap:5px; min-height:56px; }
   .companion-art { width:34px; height:34px; }.companion-name b { font-size:10px; }.companion-name small { font-size:7px; }.dish-proof img { width:18px; height:18px; }.co-count { font-size:14px; }
   .network-controls select { flex:1; min-width:0; }.network-controls .text-link { margin-left:0; }
