@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import { ArrowDown, ArrowUpRight, BookOpen, Compass, Flame, MapPin, Network, Search, SlidersHorizontal, Sparkles, Utensils, X } from 'lucide-react';
 import { Circle, MapContainer, Marker, Popup, TileLayer, useMap } from 'react-leaflet';
@@ -206,8 +206,8 @@ function IngredientArt({ name, variant = 0 }: { name: string; variant?: number }
     <path d="M20 82h82" stroke="#8b7056" strokeWidth="2" strokeLinecap="round" opacity=".4"/>
   </svg>;
 }
-function IngredientTile({ name, count, selected, disabled, variant, onClick, onDragStart }: { key?: React.Key; name: string; count: number; selected: boolean; disabled?: boolean; variant: number; onClick: () => void; onDragStart: (event: React.DragEvent) => void }) {
-  return <button type="button" draggable={!disabled} onDragStart={onDragStart} onClick={onClick} aria-pressed={selected} disabled={disabled} className={'ingredient-tile' + (selected ? ' is-selected' : '') + (disabled ? ' is-disabled' : '')}>
+function IngredientTile({ name, count, selected, disabled, variant, onClick, onDragStart, onPointerDown, onPointerUp }: { key?: React.Key; name: string; count: number; selected: boolean; disabled?: boolean; variant: number; onClick: () => void; onDragStart: (event: React.DragEvent) => void; onPointerDown: () => void; onPointerUp: () => void }) {
+  return <button type="button" draggable={!disabled} onDragStart={onDragStart} onPointerDown={onPointerDown} onPointerUp={onPointerUp} onClick={onClick} aria-pressed={selected} disabled={disabled} className={'ingredient-tile' + (selected ? ' is-selected' : '') + (disabled ? ' is-disabled' : '')}>
     <span className="ingredient-cutout"><IngredientArt name={name} variant={variant}/><i className="paper-shadow"/></span>
     <b>{name}</b><small>{count} 道菜</small>
     {selected && <span className="selected-seal">已入罐</span>}
@@ -233,6 +233,8 @@ function App() {
   const [revealed, setRevealed] = useState(false);
   const [showAll, setShowAll] = useState(false);
   const [atlasIndex, setAtlasIndex] = useState(0);
+  const draggedIngredient = useRef('');
+  const pointerDropHandled = useRef(false);
   useEffect(() => { window.scrollTo({ top: 0, behavior: 'instant' }); }, [page]);
 
   const provinces = useMemo(() => ['全部', ...Array.from(new Set(dishes.map((dish) => dish['省份'])))], []);
@@ -279,8 +281,10 @@ function App() {
   };
   const dropIngredient = (event: React.DragEvent) => {
     event.preventDefault();
-    const name = event.dataTransfer.getData('text/plain');
-    if (name && (candidates.some(([item]) => item === name) || picked.includes(name))) toggleIngredient(name);
+    if (pointerDropHandled.current) { pointerDropHandled.current = false; return; }
+    const name = event.dataTransfer.getData('text/plain') || draggedIngredient.current;
+    if (name && !picked.includes(name) && candidates.some(([item]) => item === name)) toggleIngredient(name);
+    draggedIngredient.current = '';
   };
   const cook = () => {
     if (picked.length < 2 || !matchingDishes.length || cooking) return;
@@ -393,12 +397,12 @@ function App() {
           <div className="section-head"><div><div className="eyebrow"><span/> THE FLAVOR WORKSHOP</div><h2>把食材交给<span>这一罐山海。</span></h2><p>拖入食材剪纸，或轻点选择。每一步候选都来自真实菜谱共现。</p></div><div className="stat-block"><strong>{String(picked.length).padStart(2, '0')}</strong><small>味食入罐</small></div></div>
           <div className="lab-layout">
             <section className="ingredient-picker"><div className="picker-heading"><div><span className="panel-kicker">{picked.length ? 'NEXT INGREDIENTS' : 'CHOOSE YOUR FIRST FLAVOR'}</span><h3>{picked.length ? '下一味，循菜谱而来' : '挑一味，作为开篇'}</h3></div><span className="candidate-count">{candidates.length} 种可选</span></div>
-              <div className="ingredient-grid">{(showAll ? candidates : candidates.slice(0, 18)).map(([name], index) => <IngredientTile key={name} name={name} count={ingredientCount(name)} variant={index} selected={picked.includes(name)} onClick={() => toggleIngredient(name)} onDragStart={(event) => event.dataTransfer.setData('text/plain', name)}/>)}</div>
+              <div className="ingredient-grid">{(showAll ? candidates : candidates.slice(0, 18)).map(([name], index) => <IngredientTile key={name} name={name} count={ingredientCount(name)} variant={index} selected={picked.includes(name)} onClick={() => toggleIngredient(name)} onDragStart={(event) => { draggedIngredient.current = name; event.dataTransfer.setData('text/plain', name); }} onPointerDown={() => { draggedIngredient.current = name; pointerDropHandled.current = false; }} onPointerUp={() => { if (draggedIngredient.current === name) draggedIngredient.current = ''; }}/>)}</div>
               {candidates.length > 18 && <button className="show-more" onClick={() => setShowAll(!showAll)}>{showAll ? '收起' : '展开其余食材'} <ArrowDown size={13}/></button>}
               {picked.length > 0 && <div className="candidate-note"><Sparkles size={14}/> 已从105道菜的真实食材表中缩小候选，只保留能与已选食材同菜出现的选项。</div>}
             </section>
             <section className="jar-column">
-              <div className={'jar-stage' + (cooking ? ' is-cooking' : '') + (revealed ? ' is-open' : '')} onDragOver={(event) => event.preventDefault()} onDrop={dropIngredient} aria-label="中式陶罐食材投放区">
+              <div className={'jar-stage' + (cooking ? ' is-cooking' : '') + (revealed ? ' is-open' : '')} onDragOver={(event) => event.preventDefault()} onDrop={dropIngredient} onPointerUp={() => { const name = draggedIngredient.current; if (name && !picked.includes(name) && candidates.some(([item]) => item === name)) { toggleIngredient(name); pointerDropHandled.current = true; } draggedIngredient.current = ''; }} aria-label="中式陶罐食材投放区">
                 <div className="steam steam-one"/><div className="steam steam-two"/><div className="steam steam-three"/>
                 <svg className="ceramic-jar" viewBox="0 0 360 340" aria-hidden="true">
                   <defs><linearGradient id="clay" x1="0" x2="1"><stop offset="0" stopColor="#713928"/><stop offset=".22" stopColor="#a8502f"/><stop offset=".56" stopColor="#c7774c"/><stop offset="1" stopColor="#743c2c"/></linearGradient><linearGradient id="lid" x1="0" x2="0" y2="1"><stop stopColor="#d5aa6d"/><stop offset="1" stopColor="#8a4a34"/></linearGradient></defs>
