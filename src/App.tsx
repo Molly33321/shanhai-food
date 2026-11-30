@@ -94,6 +94,83 @@ function makeMapIcon(route: Route, offsetX: number, offsetY: number, color: stri
   return L.divIcon({ className: 'route-pin-wrap', html, iconSize: [48, 48], iconAnchor: [24, 24], popupAnchor: [0, -24] });
 }
 
+function MapCollisionLayer({ routes, dishNames }: { routes: Route[]; dishNames: string[] }) {
+  const map = useMap();
+  const [zoom, setZoom] = useState(map.getZoom());
+  useEffect(() => {
+    const refresh = () => setZoom(map.getZoom());
+    map.on('zoomend moveend', refresh);
+    return () => { map.off('zoomend moveend', refresh); };
+  }, [map]);
+
+  const entries = routes.flatMap((route) => {
+    const found = coordinateFor(route['地点']);
+    return found ? [{ route, found, point: map.project(found.center, zoom) }] : [];
+  });
+  const groups: Array<{ items: typeof entries; points: L.Point[] }> = [];
+  entries.forEach((entry) => {
+    const group = groups.find((candidate) => {
+      const x = candidate.points.reduce((sum, point) => sum + point.x, 0) / candidate.points.length;
+      const y = candidate.points.reduce((sum, point) => sum + point.y, 0) / candidate.points.length;
+      return new L.Point(x, y).distanceTo(entry.point) < 54;
+    });
+    if (group) { group.items.push(entry); group.points.push(entry.point); }
+    else groups.push({ items: [entry], points: [entry.point] });
+  });
+
+  return <>
+    {entries.filter(({ found, route }) => found.region || route['节点类型'] === 'region').map(({ route, found }, index) =>
+      <Circle key={'area-' + index} center={found.center}
+        radius={route['地点'].includes('美国') ? 1400000 : route['地点'].includes('澳大利亚') ? 1300000 : 190000}
+        pathOptions={{ color: colors[dishNames.indexOf(route['菜名']) % colors.length], weight: 1.4, opacity: .68, fillColor: colors[dishNames.indexOf(route['菜名']) % colors.length], fillOpacity: .12, dashArray: '4 7' }}/>
+    )}
+    {groups.map((group, groupIndex) => {
+      const x = group.points.reduce((sum, point) => sum + point.x, 0) / group.points.length;
+      const y = group.points.reduce((sum, point) => sum + point.y, 0) / group.points.length;
+      const centerPoint = new L.Point(x, y);
+      const center = map.unproject(centerPoint, zoom);
+      if (group.items.length > 1 && zoom < 8) {
+        const bounds = L.latLngBounds(group.items.map(({ found }) => found.center));
+        return <Marker key={'cluster-' + groupIndex} position={center} icon={makeClusterIcon(group.items.map(({ route }) => route))}
+          eventHandlers={{ click: () => {
+            const samePlace = bounds.getNorthEast().equals(bounds.getSouthWest());
+            if (samePlace) map.setView(center, Math.min(8, map.getZoom() + 2), { animate: true });
+            else map.fitBounds(bounds.pad(.55), { maxZoom: 8, animate: true });
+          }}}>
+          <Popup><b>{group.items.length} 条地点记录</b><br/>点击照片簇放大，查看对应菜品与地点。</Popup>
+        </Marker>;
+      }
+      return group.items.map(({ route, found, point }, itemIndex) => {
+        const dish = dishes.find((item) => item['菜名'] === route['菜名']);
+        const color = colors[dishNames.indexOf(route['菜名']) % colors.length];
+        let offsetX = 0, offsetY = 0;
+        if (group.items.length > 1) {
+          const dx = point.x - centerPoint.x, dy = point.y - centerPoint.y;
+          const distance = Math.hypot(dx, dy);
+          const angle = distance > .1 ? Math.atan2(dy, dx) : (itemIndex / group.items.length) * Math.PI * 2 - Math.PI / 2;
+          const spread = distance > .1 ? 32 : 42;
+          offsetX = Math.cos(angle) * spread;
+          offsetY = Math.sin(angle) * spread;
+        }
+        return <Marker key={'route-' + groupIndex + '-' + itemIndex} position={found.center}
+          icon={makeMapIcon(route, offsetX, offsetY, color)}>
+          <Popup><b>{route['菜名']}</b><br/>{route['时间']} · {route['地点']}<br/>{found.region || route['节点类型'] === 'region' ? '原始记录：区域范围' : '原始地点记录 · 城市定位'}</Popup>
+        </Marker>;
+      });
+    })}
+  </>;
+}
+
+function makeClusterIcon(routes: Route[]) {
+  const photos = routes.slice(0, 3).map((route) => {
+    const dish = dishes.find((item) => item['菜名'] === route['菜名']);
+    return encodeURI(imagePath(dish) || '');
+  });
+  const imageStack = photos.map((src, index) => '<img style="--stack-index:' + index + '" src="' + src + '" alt=""/>').join('');
+  const html = '<div class="route-cluster" aria-label="' + routes.length + ' 条地点记录"><div class="route-cluster-photos">' + imageStack + '</div><b>' + routes.length + '</b></div>';
+  return L.divIcon({ className: 'route-cluster-wrap', html, iconSize: [62, 56], iconAnchor: [31, 28], popupAnchor: [0, -25] });
+}
+
 function IngredientArt({ name, variant = 0 }: { name: string; variant?: number }) {
   const green = ['#5f6b47', '#879264', '#b8c394'][variant % 3];
   const red = ['#a8502f', '#c7794e', '#e0a26d'][variant % 3];
@@ -276,8 +353,9 @@ function App() {
             <div className="map-shell"><MapContainer center={[32, 106]} zoom={3} minZoom={2} maxZoom={8} scrollWheelZoom className="map">
               <TileLayer attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a>' url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"/>
               <MapFocus routes={visibleRoutes} all={routeDish === '全部'}/>
-              {visibleRoutes.map((route, index) => { const found = coordinateFor(route['地点']); if (!found) return null; const same = visibleRoutes.filter((item) => { const other = coordinateFor(item['地点']); return other?.center[0] === found.center[0] && other?.center[1] === found.center[1]; }); const position = same.findIndex((item) => item === route); const angle = (position / Math.max(same.length, 1)) * Math.PI * 2 - Math.PI / 2; const spread = same.length > 1 ? Math.min(60, 24 + same.length * 7) : 0; const dish = dishes.find((item) => item['菜名'] === route['菜名']); const color = colors[routeNames.indexOf(route['菜名']) % colors.length]; return found.region || route['节点类型'] === 'region' ? <React.Fragment key={'circle-' + index}><Circle center={found.center} radius={route['地点'].includes('美国') ? 1400000 : route['地点'].includes('澳大利亚') ? 1300000 : 190000} pathOptions={{ color, weight: 1.4, opacity: .68, fillColor: color, fillOpacity: .12, dashArray: '4 7' }}/><Marker position={found.center} icon={makeMapIcon(route, Math.cos(angle) * spread, Math.sin(angle) * spread, color)}><Popup><b>{route['菜名']}</b><br/>{route['时间']} · {route['地点']}<br/>原始记录：区域节点</Popup></Marker></React.Fragment> : <Marker key={'point-' + index} position={found.center} icon={makeMapIcon(route, Math.cos(angle) * spread, Math.sin(angle) * spread, color)}><Popup><b>{route['菜名']}</b><br/>{route['时间']} · {route['地点']}<br/><span>原始地点记录 · 城市定位</span></Popup></Marker>; })}
-            </MapContainer><div className="map-note"><span>FIELD NOTES / 01</span><b>地点依记录而落</b><p>照片标记锚定原始城市坐标；区域记录以范围圆呈现。地图只绘制数据中已有的45条记录。</p><small>点击标记查看菜名、时间与地点</small></div></div>
+              <MapCollisionLayer routes={visibleRoutes} dishNames={routeNames}/>
+
+            </MapContainer><div className="map-note"><span>FIELD NOTES / 01</span><b>地点依记录而落</b><p>照片标记锚定原始城市坐标；区域记录以范围圆呈现。地图只绘制数据中已有的45条记录。</p><small>总览会合并密集地点簇；点击照片簇放大，展开后可查看菜名、时间与地点。</small></div></div>
           </div>
         </section>}
 
