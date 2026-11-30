@@ -90,7 +90,7 @@ function makeMapIcon(route: Route, offsetX: number, offsetY: number, color: stri
   const dish = dishes.find((item) => item['菜名'] === route['菜名']);
   const name = safeName(route['菜名']);
   const source = encodeURI(imagePath(dish) || '');
-  const html = '<div class="route-pin" style="--pin-color:' + color + ';--pin-x:' + offsetX + 'px;--pin-y:' + offsetY + 'px"><img src="' + source + '" alt="' + name + '"/><span>' + name + '</span></div>';
+  const html = '<div class="route-pin" style="--pin-color:' + color + ';--pin-x:' + offsetX + 'px;--pin-y:' + offsetY + 'px"><img src="' + source + '" alt="" aria-hidden="true" onerror="this.hidden=true"/><span>' + name + '</span></div>';
   return L.divIcon({ className: 'route-pin-wrap', html, iconSize: [48, 48], iconAnchor: [24, 24], popupAnchor: [0, -24] });
 }
 
@@ -109,8 +109,10 @@ function MapCollisionLayer({ routes, dishNames }: { routes: Route[]; dishNames: 
   });
   const groups: Array<{ items: typeof entries; points: L.Point[] }> = [];
   entries.forEach((entry) => {
+    // Cluster by screen distance so nearby photos stay legible at every zoom.
+    // Co-located records remain a single selectable stack instead of hiding one another.
     const group = groups.find((candidate) =>
-      candidate.items.length < 4 && candidate.points.every((point) => point.distanceTo(entry.point) < 54)
+      candidate.points.every((point) => point.distanceTo(entry.point) < 58)
     );
     if (group) { group.items.push(entry); group.points.push(entry.point); }
     else groups.push({ items: [entry], points: [entry.point] });
@@ -127,15 +129,21 @@ function MapCollisionLayer({ routes, dishNames }: { routes: Route[]; dishNames: 
       const y = group.points.reduce((sum, point) => sum + point.y, 0) / group.points.length;
       const centerPoint = new L.Point(x, y);
       const center = map.unproject(centerPoint, zoom);
-      if (group.items.length > 1 && zoom < 8) {
+      if (group.items.length > 1) {
         const bounds = L.latLngBounds(group.items.map(({ found }) => found.center));
         return <Marker key={'cluster-' + groupIndex} position={center} icon={makeClusterIcon(group.items.map(({ route }) => route))}
           eventHandlers={{ click: () => {
             const samePlace = bounds.getNorthEast().equals(bounds.getSouthWest());
-            if (samePlace) map.setView(center, Math.min(8, map.getZoom() + 2), { animate: true });
-            else map.fitBounds(bounds.pad(.55), { maxZoom: 8, animate: true });
+            if (samePlace) map.setView(center, Math.min(11, map.getZoom() + 2), { animate: true });
+            else map.fitBounds(bounds.pad(.55), { maxZoom: 11, animate: true });
           }}}>
-          <Popup><b>{group.items.length} 条地点记录</b><br/>点击照片簇放大，查看对应菜品与地点。</Popup>
+          <Popup>
+            <b>{group.items.length} 条地点记录</b>
+            <ol className="cluster-records">{group.items.map(({ route }, index) =>
+              <li key={index}><strong>{route['菜名']}</strong><span>{route['时间']} · {route['地点']}</span></li>
+            )}</ol>
+            <small>点击照片簇放大地图；同地点记录可在此逐条查看。</small>
+          </Popup>
         </Marker>;
       }
       return group.items.map(({ route, found, point }, itemIndex) => {
