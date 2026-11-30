@@ -81,7 +81,12 @@ function periodOrder(value: string) {
   return order[key];
 }
 function imagePath(dish?: Dish) {
-  return dish?.image || dish?.['图片URL']?.replace(/^/, '/');
+  const source = dish?.image || dish?.['图片URL']?.replace(/^/, '/');
+  return source?.startsWith('/images/') ? 'https://raw.githubusercontent.com/Molly33321/shanhai-food/redesign/public' + source : source;
+}
+function graphPosition(index: number, count: number) {
+  const angle = (-90 + (360 * index) / Math.max(1, count)) * Math.PI / 180;
+  return { x: 50 + Math.cos(angle) * 34, y: 50 + Math.sin(angle) * 34 };
 }
 function safeName(value: string) {
   return String(value).replace(/[<>&"]/g, '');
@@ -344,8 +349,8 @@ function App() {
               <text x="133" y="181">川蜀</text><text x="287" y="154">江淮</text><text x="421" y="197">山海</text>
             </svg>
             <div className="paper-frame frame-back"><span>风物 / 01</span></div>
-            <figure className="hero-photo hero-photo-main"><img src="/images/佛跳墙.jpg" alt="佛跳墙" fetchPriority="high"/><figcaption>福州 · 山海珍味 <b>图一</b></figcaption></figure>
-            <figure className="hero-photo hero-photo-small"><img src="/images/麻婆豆腐.jpg" alt="麻婆豆腐"/><figcaption>川味 · 麻辣鲜香</figcaption></figure>
+            <figure className="hero-photo hero-photo-main"><img src={imagePath(dishes.find((dish) => dish['菜名'] === '佛跳墙'))} alt="佛跳墙" fetchPriority="high"/><figcaption>福州 · 山海珍味 <b>图一</b></figcaption></figure>
+            <figure className="hero-photo hero-photo-small"><img src={imagePath(dishes.find((dish) => dish['菜名'] === '麻婆豆腐'))} alt="麻婆豆腐"/><figcaption>川味 · 麻辣鲜香</figcaption></figure>
             <span className="hero-stamp">食<br/>之<br/>有<br/>味</span><span className="hero-caption">以食为引<br/>循味而行</span>
           </div>
           <div className="hero-bottom"><span>SCROLL TO DISCOVER <ArrowDown size={13}/></span><span>纸上饮食志　·　中国传统风味</span></div>
@@ -378,13 +383,16 @@ function App() {
           <div className="companions-layout">
             <div className="companion-map">
               <div className="map-paper-label">共味图谱 <span>按共现菜品数排序</span></div>
-              <div className="companion-root"><IngredientArt name={networkMain}/><b>{networkMain}</b><small>常见主味</small></div>
-              <div className="companion-rows">{related.map((node, index) => <button className="companion-row" key={node.name} onClick={() => setFocusIngredient(node.name)}>
-                <span className="branch-line"><i/></span><span className="companion-art"><IngredientArt name={node.name} variant={index + 1}/></span>
-                <span className="companion-name"><b>{node.name}</b><small>在 {node.shared} 道菜中同席</small></span>
-                <span className="dish-proof">{node.dishes.slice(0, 3).map((dish) => <img key={dish['菜名']} src={encodeURI(imagePath(dish) || '')} alt={dish['菜名']} title={dish['菜名']} onError={(event) => { event.currentTarget.hidden = true; }}/>)}</span>
-                <span className="co-count">{node.shared}<small>道共现菜</small></span>
-              </button>)}</div>
+              <div className="companion-graph" role="group" aria-label={`${networkMain} 的食材共现图谱`}>
+                <svg className="graph-threads" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
+                  {related.map((node, index) => { const point = graphPosition(index, related.length); return <line key={node.name} x1="50" y1="50" x2={point.x} y2={point.y} strokeWidth={Math.min(1.8, .55 + node.shared * .18)} className="graph-thread"/>; })}
+                </svg>
+                <div className="graph-center"><IngredientArt name={networkMain}/><b>{networkMain}</b><small>所选食材</small></div>
+                {related.map((node, index) => { const point = graphPosition(index, related.length); return <button className="graph-node" key={node.name} style={{ left: `${point.x}%`, top: `${point.y}%` }} onClick={() => setFocusIngredient(node.name)} aria-label={`${node.name}，与${networkMain}共同出现在${node.shared}道菜中`}>
+                  <span className="graph-node-art"><IngredientArt name={node.name} variant={index + 1}/></span><b>{node.name}</b><small>{node.shared} 道同席</small>
+                </button>; })}
+              </div>
+              <div className="graph-legend"><span><i/>共现菜越多，连线越浓</span><span>点选食材，查看它的搭配</span></div>
               <div className="method-note">关系依据：两种食材同时出现在同一道菜的原始 ingredients_list 中。只显示真实共现，不补充推测关系。</div>
             </div>
             <aside className="network-aside"><span className="panel-kicker">DISHES IN COMMON</span><h3>{networkMain}<br/><em>的同席菜谱</em></h3><p>以下菜品包含所选食材与图谱中高亮的搭档。</p>
@@ -463,3 +471,4 @@ function App() {
 }
 
 export default App;
+
