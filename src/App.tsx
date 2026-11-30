@@ -232,6 +232,7 @@ function App() {
   const [cooking, setCooking] = useState(false);
   const [revealed, setRevealed] = useState(false);
   const [showAll, setShowAll] = useState(false);
+  const [atlasIndex, setAtlasIndex] = useState(0);
 
   const provinces = useMemo(() => ['全部', ...Array.from(new Set(dishes.map((dish) => dish['省份'])))], []);
   const flavors = useMemo(() => ['全部', ...Array.from(new Set(dishes.map((dish) => dish['味型'])))], []);
@@ -269,6 +270,7 @@ function App() {
     (flavor === '全部' || dish['味型'] === flavor) &&
     (String([dish['菜名'], dish['省份'], dish['城市'], dish['食材'], dish['标签']].join(' ')).toLowerCase().includes(query.toLowerCase()))
   );
+  const atlasDish = filteredDishes[Math.min(atlasIndex, Math.max(0, filteredDishes.length - 1))];
 
   const toggleIngredient = (name: string) => {
     setRevealed(false);
@@ -419,6 +421,31 @@ function App() {
         </section>}
 
         {page === 'atlas' && <section className="page-section atlas-page"><div className="section-head"><div><div className="eyebrow"><span/> THE CULINARY ATLAS</div><h2>人间烟火<span>，尽在一席。</span></h2><p>以一张菜谱为引，翻阅风土、食材与火候留下的故事。</p></div><div className="stat-block"><strong>105</strong><small>道菜品档案</small></div></div>
+          {atlasDish && <section className="atlas-feature" aria-label="逐味翻阅">
+            <div className="atlas-feature-copy">
+              <span className="panel-kicker">A DISH, HELD IN THE LIGHT</span>
+              <span className="atlas-index">{String(Math.min(atlasIndex + 1, filteredDishes.length)).padStart(2, '0')} <i>/</i> {String(filteredDishes.length).padStart(3, '0')}</span>
+              <h3>{atlasDish['菜名']}</h3>
+              <p className="atlas-feature-meta">{atlasDish['省份']} · {atlasDish['城市']}<br/>{atlasDish['味型']}　/　{atlasDish['技法']}</p>
+              <div className="atlas-ingredients"><span>这一味的食材</span><b>{(atlasDish.ingredients_list || []).join(' · ')}</b></div>
+              <button className="text-link" onClick={() => setActive(atlasDish)}>翻开风物笺 <ArrowUpRight size={15}/></button>
+            </div>
+            <div className="atlas-feature-visual">
+              <div className="atlas-photo-mat"><span className="atlas-photo-fallback">{atlasDish['菜名']}</span>
+                <AnimatePresence mode="wait"><motion.img key={atlasDish['菜名']} src={encodeURI(imagePath(atlasDish) || '')} alt={atlasDish['菜名']} initial={{ opacity: 0, filter: 'blur(10px)', scale: 1.035 }} animate={{ opacity: 1, filter: 'blur(0)', scale: 1 }} exit={{ opacity: 0, filter: 'blur(8px)', scale: .985 }} transition={{ duration: .32 }} onError={(event) => { event.currentTarget.style.opacity = '0'; }}/></AnimatePresence>
+              </div>
+              <span className="atlas-photo-caption">{atlasDish['省份']} 风物　·　图鉴第 {String(Math.min(atlasIndex + 1, filteredDishes.length)).padStart(3, '0')} 页</span>
+            </div>
+            <div className="atlas-scrubber">
+              <button type="button" aria-label="上一道菜" disabled={atlasIndex <= 0} onClick={() => setAtlasIndex((index) => Math.max(0, index - 1))}>‹</button>
+              <div className="atlas-timeline">
+                <div className="atlas-ticks" aria-hidden="true">{Array.from({ length: 37 }, (_, index) => <i key={index} className={index / 36 <= (filteredDishes.length > 1 ? atlasIndex / (filteredDishes.length - 1) : 0) ? 'is-passed' : ''}/>)}</div>
+                <input aria-label="逐味翻阅菜品" type="range" min="0" max={Math.max(0, filteredDishes.length - 1)} step="1" value={Math.min(atlasIndex, Math.max(0, filteredDishes.length - 1))} onChange={(event) => setAtlasIndex(Number(event.target.value))}/>
+                <div className="atlas-timeline-ends"><span>{filteredDishes[0]?.['菜名']}</span><span>{filteredDishes[filteredDishes.length - 1]?.['菜名']}</span></div>
+              </div>
+              <button type="button" aria-label="下一道菜" disabled={atlasIndex >= filteredDishes.length - 1} onClick={() => setAtlasIndex((index) => Math.min(filteredDishes.length - 1, index + 1))}>›</button>
+            </div>
+          </section>}
           <div className="filters"><label className="searchbox"><Search size={16}/><input aria-label="搜索菜名、食材、城市" placeholder="搜索菜名、食材、城市…" value={query} onChange={(event) => setQuery(event.target.value)}/></label><select aria-label="按省份筛选" value={province} onChange={(event) => setProvince(event.target.value)}>{provinces.map((value) => <option key={value}>{value}</option>)}</select><select aria-label="按味型筛选" value={flavor} onChange={(event) => setFlavor(event.target.value)}>{flavors.map((value) => <option key={value}>{value}</option>)}</select><span><SlidersHorizontal size={14}/> {filteredDishes.length} 道结果</span></div>
           <div className="dish-grid">{filteredDishes.map((dish, index) => <motion.button layout className="dish-card" key={dish['菜名']} onClick={() => setActive(dish)} initial={{ opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: Math.min(index * .012, .22) }}><div className="dish-image"><img src={encodeURI(imagePath(dish) || '')} alt={dish['菜名']} loading="lazy" onError={(event) => { event.currentTarget.style.visibility = 'hidden'; }}/><span>{dish['省份']}</span><i><ArrowUpRight size={17}/></i></div><div className="dish-info"><h3>{dish['菜名']}</h3><p>{dish['城市']}　/　{dish['味型']}</p><small>{dish['技法']}</small></div></motion.button>)}</div>
         </section>}
