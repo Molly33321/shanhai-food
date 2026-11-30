@@ -172,7 +172,7 @@ function makeClusterIcon(routes: Route[]) {
     const dish = dishes.find((item) => item['菜名'] === route['菜名']);
     return encodeURI(imagePath(dish) || '');
   });
-  const imageStack = photos.map((src, index) => '<img style="--stack-index:' + index + '" src="' + src + '" alt=""/>').join('');
+  const imageStack = photos.map((src, index) => '<img style="--stack-index:' + index + '" src="' + src + '" alt="" onerror="this.hidden=true"/>').join('');
   const html = '<div class="route-cluster" aria-label="' + routes.length + ' 条地点记录"><div class="route-cluster-photos">' + imageStack + '</div><b>' + routes.length + '</b></div>';
   return L.divIcon({ className: 'route-cluster-wrap', html, iconSize: [62, 56], iconAnchor: [31, 28], popupAnchor: [0, -25] });
 }
@@ -377,13 +377,13 @@ function App() {
               <div className="companion-rows">{related.map((node, index) => <button className="companion-row" key={node.name} onClick={() => setFocusIngredient(node.name)}>
                 <span className="branch-line"><i/></span><span className="companion-art"><IngredientArt name={node.name} variant={index + 1}/></span>
                 <span className="companion-name"><b>{node.name}</b><small>在 {node.shared} 道菜中同席</small></span>
-                <span className="dish-proof">{node.dishes.slice(0, 3).map((dish) => <img key={dish['菜名']} src={encodeURI(imagePath(dish) || '')} alt={dish['菜名']} title={dish['菜名']}/>)}</span>
+                <span className="dish-proof">{node.dishes.slice(0, 3).map((dish) => <img key={dish['菜名']} src={encodeURI(imagePath(dish) || '')} alt={dish['菜名']} title={dish['菜名']} onError={(event) => { event.currentTarget.hidden = true; }}/>)}</span>
                 <span className="co-count">{node.shared}<small>道共现菜</small></span>
               </button>)}</div>
               <div className="method-note">关系依据：两种食材同时出现在同一道菜的原始 ingredients_list 中。只显示真实共现，不补充推测关系。</div>
             </div>
             <aside className="network-aside"><span className="panel-kicker">DISHES IN COMMON</span><h3>{networkMain}<br/><em>的同席菜谱</em></h3><p>以下菜品包含所选食材与图谱中高亮的搭档。</p>
-              <div className="shared-dish-list">{dishes.filter((dish) => (dish.ingredients_list || []).includes(networkMain)).slice(0, 6).map((dish) => <button key={dish['菜名']} onClick={() => setActive(dish)}><img src={encodeURI(imagePath(dish) || '')} alt={dish['菜名']}/><span><b>{dish['菜名']}</b><small>{dish['省份']} · {(dish.ingredients_list || []).length} 味</small></span><ArrowUpRight size={15}/></button>)}</div>
+              <div className="shared-dish-list">{dishes.filter((dish) => (dish.ingredients_list || []).includes(networkMain)).slice(0, 6).map((dish) => <button key={dish['菜名']} onClick={() => setActive(dish)}><img src={encodeURI(imagePath(dish) || '')} alt={dish['菜名']} onError={(event) => { event.currentTarget.hidden = true; }}/><span><b>{dish['菜名']}</b><small>{dish['省份']} · {(dish.ingredients_list || []).length} 味</small></span><ArrowUpRight size={15}/></button>)}</div>
             </aside>
           </div>
         </section>}
@@ -447,13 +447,13 @@ function App() {
             </div>
           </section>}
           <div className="filters"><label className="searchbox"><Search size={16}/><input aria-label="搜索菜名、食材、城市" placeholder="搜索菜名、食材、城市…" value={query} onChange={(event) => setQuery(event.target.value)}/></label><select aria-label="按省份筛选" value={province} onChange={(event) => setProvince(event.target.value)}>{provinces.map((value) => <option key={value}>{value}</option>)}</select><select aria-label="按味型筛选" value={flavor} onChange={(event) => setFlavor(event.target.value)}>{flavors.map((value) => <option key={value}>{value}</option>)}</select><span><SlidersHorizontal size={14}/> {filteredDishes.length} 道结果</span></div>
-          <div className="dish-grid">{filteredDishes.map((dish, index) => <motion.button layout className="dish-card" key={dish['菜名']} onClick={() => setActive(dish)} initial={{ opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: Math.min(index * .012, .22) }}><div className="dish-image"><img src={encodeURI(imagePath(dish) || '')} alt={dish['菜名']} loading="lazy" onError={(event) => { event.currentTarget.style.visibility = 'hidden'; }}/><span>{dish['省份']}</span><i><ArrowUpRight size={17}/></i></div><div className="dish-info"><h3>{dish['菜名']}</h3><p>{dish['城市']}　/　{dish['味型']}</p><small>{dish['技法']}</small></div></motion.button>)}</div>
+          <div className="dish-grid">{filteredDishes.map((dish, index) => <motion.button layout className="dish-card" key={dish['菜名']} onClick={() => setActive(dish)} initial={{ opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: Math.min(index * .012, .22) }}><div className="dish-image"><img src={encodeURI(imagePath(dish) || '')} alt={dish['菜名']} loading="lazy" onError={(event) => { event.currentTarget.hidden = true; }}/><span>{dish['省份']}</span><i><ArrowUpRight size={17}/></i></div><div className="dish-info"><h3>{dish['菜名']}</h3><p>{dish['城市']}　/　{dish['味型']}</p><small>{dish['技法']}</small></div></motion.button>)}</div>
         </section>}
       </motion.div>
     </AnimatePresence></main>
 
     <footer><div className="footer-brand">山海食集 <span>SHAN HAI FOOD ATLAS</span></div><p>以食为引，循味而行。<br/>让每一道菜，都有自己的山海故事。</p><div>DATA ARCHIVE · 105 DISHES · 45 ROUTE NODES</div></footer>
-    <AnimatePresence>{active && <motion.div className="modal-backdrop" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} onClick={() => setActive(null)}><motion.div className="dish-modal" initial={{ y: 28, opacity: 0 }} animate={{ y: 0, opacity: 1 }} exit={{ y: 18, opacity: 0 }} onClick={(event) => event.stopPropagation()}><button className="modal-close" onClick={() => setActive(null)} aria-label="关闭"><X/></button><img className="modal-photo" src={encodeURI(imagePath(active) || '')} alt={active['菜名']}/><div className="modal-content"><div className="eyebrow"><span/> DISH ARCHIVE / {active['省份']}</div><h2>{active['菜名']}</h2><div className="modal-meta">{active['省份']} · {active['城市']}　/　{active['味型']}　/　{active['技法']}</div><p>{active['介绍'] || '这道菜的详细介绍尚未收录。'}</p><div className="modal-ingredients"><b>主要食材</b><div>{(active.ingredients_list || []).map((name: string) => <span key={name}>{name}</span>)}</div></div><button className="text-link" onClick={() => { setPicked(active.ingredients_list || []); setRevealed(false); setActive(null); navigateTo('lab'); }}>把这些食材放进陶罐 <ArrowUpRight size={15}/></button></div></motion.div></motion.div>}</AnimatePresence>
+    <AnimatePresence>{active && <motion.div className="modal-backdrop" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} onClick={() => setActive(null)}><motion.div className="dish-modal" initial={{ y: 28, opacity: 0 }} animate={{ y: 0, opacity: 1 }} exit={{ y: 18, opacity: 0 }} onClick={(event) => event.stopPropagation()}><button className="modal-close" onClick={() => setActive(null)} aria-label="关闭"><X/></button><img className="modal-photo" src={encodeURI(imagePath(active) || '')} alt={active['菜名']} onError={(event) => { event.currentTarget.hidden = true; }}/><div className="modal-content"><div className="eyebrow"><span/> DISH ARCHIVE / {active['省份']}</div><h2>{active['菜名']}</h2><div className="modal-meta">{active['省份']} · {active['城市']}　/　{active['味型']}　/　{active['技法']}</div><p>{active['介绍'] || '这道菜的详细介绍尚未收录。'}</p><div className="modal-ingredients"><b>主要食材</b><div>{(active.ingredients_list || []).map((name: string) => <span key={name}>{name}</span>)}</div></div><button className="text-link" onClick={() => { setPicked(active.ingredients_list || []); setRevealed(false); setActive(null); navigateTo('lab'); }}>把这些食材放进陶罐 <ArrowUpRight size={15}/></button></div></motion.div></motion.div>}</AnimatePresence>
   </div>;
 }
 
