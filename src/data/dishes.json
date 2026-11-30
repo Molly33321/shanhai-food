@@ -2260,7 +2260,8 @@
     "食材": "糯米、猪肉、粽叶",
     "技法": "包裹、蒸煮",
     "标签": "端午、 节日、 米食、 地域变体",
-    "介绍": "在这份饮食志里，粽子由糯米、猪肉、粽叶展开，以包裹、蒸煮完成烹制，呈甜、咸。这道来自嘉兴的主食，把地方食材和烹调方式留在同一条记录中。",
+    "介绍": "粽子古称“角黍”，以糯米为主料，用箬叶或菰叶包裹，再煮熟或蒸熟；馅料与形制随地域而变，嘉兴粽常见咸鲜肉馅。西晋周处《风土记》已有仲夏端午“烹鹜角黍”的记载，说明端午食角黍至迟在当时已见文字记录。屈原投江后百姓投米的故事见于后出的节俗传说，不宜直接当作粽子的起源定论。本志路线记录将早期江南节令风俗与1921年的浙江嘉兴节点并置，呈现的是传播记忆，不代表粽子始创于嘉兴。",
+    "介绍参考": "https://www.ihchina.cn/Article/Index/detail?id=8025",
     "图片URL": "images/粽子.jpg",
     "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/ff/端午节粽子_zongzi.jpg/960px-端午节粽子_zongzi.jpg",
     "ingredients_list": [
@@ -2277,3 +2278,4 @@
     "图片来源": "Wikimedia Commons：Suginami，CC0 1.0（https://commons.wikimedia.org/wiki/File:端午节粽子_zongzi.jpg）"
   }
 ]
+
