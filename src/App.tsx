@@ -242,7 +242,17 @@ function App() {
             <div className="hero-numbers"><span><b>105</b> 道风味</span><i/><span><b>18</b> 道迁徙</span><i/><span><b>45</b> 个地点</span></div>
           </div>
           <div className="hero-art">
-            <div className="hero-disc"/><div className="paper-frame frame-back"><span>风物 / 01</span></div>
+            <div className="hero-disc"/>
+            <svg className="hero-terrain" viewBox="0 0 620 500" aria-hidden="true">
+              <defs><filter id="terrain-soft"><feTurbulence type="fractalNoise" baseFrequency=".028" numOctaves="2" seed="8"/><feDisplacementMap in="SourceGraphic" scale="7"/></filter></defs>
+              <path d="M92 136 131 103 176 111 202 79 248 91 278 72 322 98 363 83 397 109 438 96 464 122 507 131 492 163 519 191 494 216 462 210 444 242 410 237 392 273 363 264 346 300 314 295 294 330 269 314 245 345 212 333 192 307 160 303 156 275 131 264 127 236 104 225 113 198 92 180Z" fill="#d1b891" opacity=".46" filter="url(#terrain-soft)"/>
+              <path d="M145 150 205 139 232 115 270 127 290 159 332 153 361 171 350 204 315 215 298 247 257 236 228 257 201 233 166 235 148 205Z" fill="#b85c3b" opacity=".25"/>
+              <path d="M286 119 326 103 364 118 382 146 421 140 451 162 432 191 396 188 373 214 341 207 322 231 296 210 307 179Z" fill="#74805b" opacity=".3"/>
+              <path d="M114 220c57 23 100-13 150 2 53 16 66 57 120 49 53-8 79-48 142-27" fill="none" stroke="#a8502f" strokeWidth="3" strokeDasharray="2 8" strokeLinecap="round"/>
+              <circle cx="180" cy="214" r="6" fill="#a8502f"/><circle cx="350" cy="262" r="6" fill="#a8502f"/><circle cx="457" cy="235" r="6" fill="#a8502f"/>
+              <text x="133" y="181">川蜀</text><text x="287" y="154">江淮</text><text x="421" y="197">山海</text>
+            </svg>
+            <div className="paper-frame frame-back"><span>风物 / 01</span></div>
             <figure className="hero-photo hero-photo-main"><img src="/images/佛跳墙.jpg" alt="佛跳墙" fetchPriority="high"/><figcaption>福州 · 山海珍味 <b>图一</b></figcaption></figure>
             <figure className="hero-photo hero-photo-small"><img src="/images/麻婆豆腐.jpg" alt="麻婆豆腐"/><figcaption>川味 · 麻辣鲜香</figcaption></figure>
             <span className="hero-stamp">食<br/>之<br/>有<br/>味</span><span className="hero-caption">以食为引<br/>循味而行</span>
