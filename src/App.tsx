@@ -112,7 +112,7 @@ function MapCollisionLayer({ routes, dishNames }: { routes: Route[]; dishNames: 
     const group = groups.find((candidate) => {
       const x = candidate.points.reduce((sum, point) => sum + point.x, 0) / candidate.points.length;
       const y = candidate.points.reduce((sum, point) => sum + point.y, 0) / candidate.points.length;
-      return new L.Point(x, y).distanceTo(entry.point) < 54;
+      return candidate.points.every((point) => point.distanceTo(entry.point) < 54);
     });
     if (group) { group.items.push(entry); group.points.push(entry.point); }
     else groups.push({ items: [entry], points: [entry.point] });
