@@ -233,6 +233,7 @@ function App() {
   const [revealed, setRevealed] = useState(false);
   const [showAll, setShowAll] = useState(false);
   const [atlasIndex, setAtlasIndex] = useState(0);
+  useEffect(() => { window.scrollTo({ top: 0, behavior: 'instant' }); }, [page]);
 
   const provinces = useMemo(() => ['全部', ...Array.from(new Set(dishes.map((dish) => dish['省份'])))], []);
   const flavors = useMemo(() => ['全部', ...Array.from(new Set(dishes.map((dish) => dish['味型'])))], []);
