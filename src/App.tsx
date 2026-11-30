@@ -1,10 +1,11 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
-import { ArrowDown, ArrowUpRight, BookOpen, Compass, Flame, MapPin, Network, Search, SlidersHorizontal, Sparkles, Utensils, X } from 'lucide-react';
+import { ArrowDown, ArrowUpRight, BookOpen, Compass, Flame, MapPin, Network, PanelsTopLeft, Search, SlidersHorizontal, Sparkles, Utensils, X } from 'lucide-react';
 import { Circle, MapContainer, Marker, Popup, TileLayer, useMap } from 'react-leaflet';
 import L from 'leaflet';
 import dishesData from './data/dishes.json';
 import routesData from './data/routes.json';
+import LayoutEditor from './LayoutEditor';
 
 type Dish = Record<string, any>;
 type Route = Record<string, any>;
@@ -221,6 +222,7 @@ function IngredientTile({ name, count, selected, disabled, variant, onClick, onD
 
 function App() {
   const [page, setPage] = useState('home');
+  const previousPage = useRef('home');
   const [chapterCurtain, setChapterCurtain] = useState<{ target: string; phase: 'cover' | 'reveal' } | null>(null);
   const navigateTo = (target: string) => {
     if (target === page || chapterCurtain) return;
@@ -280,6 +282,8 @@ function App() {
   );
   const atlasDish = filteredDishes[Math.min(atlasIndex, Math.max(0, filteredDishes.length - 1))];
 
+  const openLayoutEditor = () => { previousPage.current = page; setPage('editor'); };
+
   const toggleIngredient = (name: string) => {
     setRevealed(false);
     setPicked((current) => current.includes(name) ? current.filter((item) => item !== name) : current.concat(name));
@@ -299,11 +303,13 @@ function App() {
   };
   const resetLab = () => { setPicked([]); setCooking(false); setRevealed(false); };
 
+  if (page === 'editor') return <LayoutEditor onClose={() => setPage(previousPage.current)}/>;
+
   return <div className="app">
     <header className="topbar">
       <button className="brand" onClick={() => navigateTo('home')} aria-label="返回风味序章"><span className="brand-mark">山</span><span>山海食集<small>SHAN HAI · FOOD ATLAS</small></span></button>
       <nav aria-label="主要章节">{nav.map(([id, label], index) => <button key={id} className={page === id ? 'active' : ''} onClick={() => navigateTo(id)}><i>0{index + 1}</i>{label}</button>)}</nav>
-      <div className="top-right"><span>一席风味，万里山河</span><button className="round" onClick={() => navigateTo('atlas')} aria-label="打开美食图鉴"><BookOpen size={17}/></button></div>
+      <div className="top-right"><span>一席风味，万里山河</span><button className="editor-entry" onClick={openLayoutEditor}><PanelsTopLeft size={15}/>版式工作台</button><button className="round" onClick={() => navigateTo('atlas')} aria-label="打开美食图鉴"><BookOpen size={17}/></button></div>
     </header>
 
     <AnimatePresence>
