@@ -207,7 +207,7 @@ function App() {
   return <div className="app">
     <header className="topbar">
       <button className="brand" onClick={() => navigateTo('home')} aria-label="返回风味序章"><span className="brand-mark">山</span><span>山海食集<small>SHAN HAI · FOOD ATLAS</small></span></button>
-      <nav aria-label="主要章节">{nav.map(([id, label], index) => <button key={id} className={page === id ? 'active' : ''} onClick={() => setPage(id)}><i>0{index + 1}</i>{label}</button>)}</nav>
+      <nav aria-label="主要章节">{nav.map(([id, label], index) => <button key={id} className={page === id ? 'active' : ''} onClick={() => navigateTo(id)}><i>0{index + 1}</i>{label}</button>)}</nav>
       <div className="top-right"><span>一席风味，万里山河</span><button className="round" onClick={() => navigateTo('atlas')} aria-label="打开美食图鉴"><BookOpen size={17}/></button></div>
     </header>
 
