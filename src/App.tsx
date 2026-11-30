@@ -133,6 +133,12 @@ function IngredientTile({ name, count, selected, disabled, variant, onClick, onD
 
 function App() {
   const [page, setPage] = useState('home');
+  const [chapterCurtain, setChapterCurtain] = useState<{ target: string; phase: 'cover' | 'reveal' } | null>(null);
+  const navigateTo = (target: string) => {
+    if (target === page || chapterCurtain) return;
+    setChapterCurtain({ target, phase: 'cover' });
+  };
+  const curtainTitle = nav.find(([id]) => id === chapterCurtain?.target)?.[1] || '';
   const [query, setQuery] = useState('');
   const [province, setProvince] = useState('全部');
   const [flavor, setFlavor] = useState('全部');
@@ -200,18 +206,39 @@ function App() {
 
   return <div className="app">
     <header className="topbar">
-      <button className="brand" onClick={() => setPage('home')} aria-label="返回风味序章"><span className="brand-mark">山</span><span>山海食集<small>SHAN HAI · FOOD ATLAS</small></span></button>
+      <button className="brand" onClick={() => navigateTo('home')} aria-label="返回风味序章"><span className="brand-mark">山</span><span>山海食集<small>SHAN HAI · FOOD ATLAS</small></span></button>
       <nav aria-label="主要章节">{nav.map(([id, label], index) => <button key={id} className={page === id ? 'active' : ''} onClick={() => setPage(id)}><i>0{index + 1}</i>{label}</button>)}</nav>
-      <div className="top-right"><span>一席风味，万里山河</span><button className="round" onClick={() => setPage('atlas')} aria-label="打开美食图鉴"><BookOpen size={17}/></button></div>
+      <div className="top-right"><span>一席风味，万里山河</span><button className="round" onClick={() => navigateTo('atlas')} aria-label="打开美食图鉴"><BookOpen size={17}/></button></div>
     </header>
 
+    <AnimatePresence>
+      {chapterCurtain && <motion.div
+        className="chapter-curtain"
+        initial={{ clipPath: 'inset(100% 0 0 0)' }}
+        animate={{ clipPath: chapterCurtain.phase === 'cover' ? 'inset(0 0 0 0)' : 'inset(0 0 100% 0)' }}
+        transition={{ duration: .48, ease: [.76, 0, .24, 1] }}
+        onAnimationComplete={() => {
+          if (!chapterCurtain) return;
+          if (chapterCurtain.phase === 'cover') {
+            setPage(chapterCurtain.target);
+            setChapterCurtain({ ...chapterCurtain, phase: 'reveal' });
+          } else setChapterCurtain(null);
+        }}
+        aria-hidden="true"
+      >
+        <span className="curtain-kicker">山海食集　·　章节翻阅</span>
+        <strong>{curtainTitle}</strong>
+        <i className="curtain-seal">食</i>
+        <span className="curtain-index">A FIELD GUIDE TO CHINESE CUISINE</span>
+      </motion.div>}
+    </AnimatePresence>
     <main><AnimatePresence mode="wait">
       <motion.div key={page} className="chapter" initial={{ opacity: 0, y: 28, filter: 'blur(8px)' }} animate={{ opacity: 1, y: 0, filter: 'blur(0)' }} exit={{ opacity: 0, y: -20, filter: 'blur(6px)' }} transition={{ duration: .62, ease: [.22, 1, .36, 1] }}>
         {page === 'home' && <section className="hero">
           <div className="hero-grain"/><div className="hero-meta"><span>AN EXPLORATION OF CHINESE CUISINE</span><span>VOL. 01 — 山海食集</span></div>
           <div className="hero-copy"><div className="eyebrow"><span/> 从一味出发，循山海而行</div><h1>中国风味<br/><em>自有山海。</em></h1>
             <p>让食材与土地相遇，让一道菜的迁徙有迹可循。<br/>循着纸上的墨香，翻开中国饮食的风物志。</p>
-            <button className="cta" onClick={() => setPage('routes')}>循味而行 <ArrowUpRight size={17}/></button>
+            <button className="cta" onClick={() => navigateTo('routes')}>循味而行 <ArrowUpRight size={17}/></button>
             <div className="hero-numbers"><span><b>105</b> 道风味</span><i/><span><b>18</b> 道迁徙</span><i/><span><b>45</b> 个地点</span></div>
           </div>
           <div className="hero-art">
@@ -245,7 +272,7 @@ function App() {
 
         {page === 'network' && <section className="page-section network-page">
           <div className="section-head"><div><div className="eyebrow"><span/> INGREDIENT COMPANIONS</div><h2>食材相逢<span>，成就一席。</span></h2><p>选一味食材，沿着真实菜品里的共现关系，读懂它常与谁同席。</p></div><div className="stat-block"><strong>{ingredients.length}</strong><small>种食材 · 共现自105道菜</small></div></div>
-          <div className="network-controls"><label htmlFor="focus-ingredient">从一味食材开始</label><select id="focus-ingredient" value={networkMain} onChange={(event) => setFocusIngredient(event.target.value)}>{ingredients.map(([name]) => <option key={name}>{name}</option>)}</select><button className="text-link" onClick={() => { setPicked([networkMain]); setPage('lab'); }}>带入搭配实验室 <ArrowUpRight size={15}/></button></div>
+          <div className="network-controls"><label htmlFor="focus-ingredient">从一味食材开始</label><select id="focus-ingredient" value={networkMain} onChange={(event) => setFocusIngredient(event.target.value)}>{ingredients.map(([name]) => <option key={name}>{name}</option>)}</select><button className="text-link" onClick={() => { setPicked([networkMain]); navigateTo('lab'); }}>带入搭配实验室 <ArrowUpRight size={15}/></button></div>
           <div className="companions-layout">
             <div className="companion-map">
               <div className="map-paper-label">共味图谱 <span>按共现菜品数排序</span></div>
@@ -304,7 +331,7 @@ function App() {
     </AnimatePresence></main>
 
     <footer><div className="footer-brand">山海食集 <span>SHAN HAI FOOD ATLAS</span></div><p>以食为引，循味而行。<br/>让每一道菜，都有自己的山海故事。</p><div>DATA ARCHIVE · 105 DISHES · 45 ROUTE NODES</div></footer>
-    <AnimatePresence>{active && <motion.div className="modal-backdrop" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} onClick={() => setActive(null)}><motion.div className="dish-modal" initial={{ y: 28, opacity: 0 }} animate={{ y: 0, opacity: 1 }} exit={{ y: 18, opacity: 0 }} onClick={(event) => event.stopPropagation()}><button className="modal-close" onClick={() => setActive(null)} aria-label="关闭"><X/></button><img className="modal-photo" src={encodeURI(imagePath(active) || '')} alt={active['菜名']}/><div className="modal-content"><div className="eyebrow"><span/> DISH ARCHIVE / {active['省份']}</div><h2>{active['菜名']}</h2><div className="modal-meta">{active['省份']} · {active['城市']}　/　{active['味型']}　/　{active['技法']}</div><p>{active['介绍'] || '这道菜的详细介绍尚未收录。'}</p><div className="modal-ingredients"><b>主要食材</b><div>{(active.ingredients_list || []).map((name: string) => <span key={name}>{name}</span>)}</div></div><button className="text-link" onClick={() => { setPicked(active.ingredients_list || []); setRevealed(false); setActive(null); setPage('lab'); }}>把这些食材放进陶罐 <ArrowUpRight size={15}/></button></div></motion.div></motion.div>}</AnimatePresence>
+    <AnimatePresence>{active && <motion.div className="modal-backdrop" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} onClick={() => setActive(null)}><motion.div className="dish-modal" initial={{ y: 28, opacity: 0 }} animate={{ y: 0, opacity: 1 }} exit={{ y: 18, opacity: 0 }} onClick={(event) => event.stopPropagation()}><button className="modal-close" onClick={() => setActive(null)} aria-label="关闭"><X/></button><img className="modal-photo" src={encodeURI(imagePath(active) || '')} alt={active['菜名']}/><div className="modal-content"><div className="eyebrow"><span/> DISH ARCHIVE / {active['省份']}</div><h2>{active['菜名']}</h2><div className="modal-meta">{active['省份']} · {active['城市']}　/　{active['味型']}　/　{active['技法']}</div><p>{active['介绍'] || '这道菜的详细介绍尚未收录。'}</p><div className="modal-ingredients"><b>主要食材</b><div>{(active.ingredients_list || []).map((name: string) => <span key={name}>{name}</span>)}</div></div><button className="text-link" onClick={() => { setPicked(active.ingredients_list || []); setRevealed(false); setActive(null); navigateTo('lab'); }}>把这些食材放进陶罐 <ArrowUpRight size={15}/></button></div></motion.div></motion.div>}</AnimatePresence>
   </div>;
 }
 
