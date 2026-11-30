@@ -582,3 +582,18 @@ footer>div:last-child { color:#948673; font:8px 'DM Sans',sans-serif; letter-spa
 @media (max-width: 680px) {
   .route-cluster-wrap { transform: scale(.88); transform-origin: center; }
 }
+
+
+.cluster-records {
+  display: grid;
+  gap: 5px;
+  max-height: 190px;
+  overflow: auto;
+  margin: 8px 0 6px;
+  padding: 0 4px 0 19px;
+  color: var(--clay);
+  font: 10px/1.6 'Noto Serif SC',serif;
+}
+.cluster-records li { padding-left: 2px; }
+.cluster-records li strong { display: block; color: var(--ink); font-weight: 600; }
+.cluster-records li span { color: #827666; font-size: 9px; }
