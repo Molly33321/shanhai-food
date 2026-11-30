@@ -214,6 +214,7 @@ function App() {
     <AnimatePresence>
       {chapterCurtain && <motion.div
         className="chapter-curtain"
+        style={{ '--chapter-accent': colors[Math.max(0, nav.findIndex(([id]) => id === chapterCurtain.target)) % colors.length] } as React.CSSProperties}
         initial={{ clipPath: 'inset(100% 0 0 0)' }}
         animate={{ clipPath: chapterCurtain.phase === 'cover' ? 'inset(0 0 0 0)' : 'inset(0 0 100% 0)' }}
         transition={{ duration: .48, ease: [.76, 0, .24, 1] }}
